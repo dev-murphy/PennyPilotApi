@@ -6,9 +6,10 @@ This is the backend project for an expense tracking app built using ASP.NET Core
 
 So for the start, I am using the basic tooling for any ASP.NET project.
 
-| Name                                                             | Usage              |
-| ---------------------------------------------------------------- | ------------------ |
-| `EntityCore`, `EntityCore.Design`, `Npgsl.EntityCore.PostgreSQL` | For all things ORM |
+| Name           | Usage                          |
+| -------------- | ------------------------------ |
+| `EntityCore.*` | For all things ORM             |
+| `AspNet.*`     | For all things Web Api and MVC |
 
 ## How to run
 
