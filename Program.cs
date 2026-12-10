@@ -2,13 +2,22 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Identity;
+
 using PennyPilotApi.Data;
+using PennyPilotApi.Interfaces;
+using PennyPilotApi.Services;
+using PennyPilotApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddControllers();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // --- DATABASE CONFIGURATION ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -49,6 +58,7 @@ builder.Services.AddAuthorization();
   
 var app = builder.Build();
 
+app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -58,6 +68,11 @@ if (app.Environment.IsDevelopment())
   app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
+
+app.MapGet("/", () =>
+{
+  return "Penny Pilot API is running";
+});
 
 app.Run();
