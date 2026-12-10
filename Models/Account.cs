@@ -1,8 +1,7 @@
 namespace PennyPilotApi.Models;
 
-public class Account()
+public class Account: BaseEntity
 {
-  public Guid Id { get; set; }
   public Guid UserId { get; set; }
   public string Name { get; set; } = "";
   public AccountType AccountType { get; set; }
