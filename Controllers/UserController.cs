@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PennyPilotApi.DTOs;
-using PennyPilotApi.Services;
+using PennyPilotApi.Interfaces;
 
 namespace PennyPilotApi.Controllers;
 
@@ -25,19 +25,18 @@ public class UserController(IUserService userService) : ControllerBase
     return Ok(user);
   }
 
-  [HttpPut]
+  [HttpPut("email")]
   public async Task<IActionResult> UpdateUser(
     [FromQuery] string email,
     [FromBody] UpdateUserDto dto)
   {
     var user = await _userService.GetByEmailAsync(email);
     if (user is null) return NotFound();
-
     await _userService.UpdateAsync(dto);
     return Ok(user);
   }
 
-  [HttpDelete]
+  [HttpDelete("email")]
   public async Task<IActionResult> DeleteUser([FromQuery] string email)
   {
     var isDeleted = await _userService.DeleteAsync(email);
