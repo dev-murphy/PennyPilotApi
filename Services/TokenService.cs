@@ -2,10 +2,11 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using PennyPilotApi.Interfaces;
 
 namespace PennyPilotApi.Services;
 
-public class TokenService(IConfiguration configuration): ITokenService
+public class TokenService(IConfiguration configuration) : ITokenService
 {
   public string CreateToken(string userId, string role)
   {

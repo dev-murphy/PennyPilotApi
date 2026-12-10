@@ -1,6 +1,6 @@
 using PennyPilotApi.DTOs;
 
-namespace PennyPilotApi.Services;
+namespace PennyPilotApi.Interfaces;
 
 public interface IUserService
 {

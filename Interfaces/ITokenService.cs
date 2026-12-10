@@ -1,4 +1,4 @@
-namespace PennyPilotApi.Services;
+namespace PennyPilotApi.Interfaces;
 
 public interface ITokenService
 {

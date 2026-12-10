@@ -1,6 +1,7 @@
 using PennyPilotApi.DTOs;
 using PennyPilotApi.Data;
 using PennyPilotApi.Models;
+using PennyPilotApi.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
