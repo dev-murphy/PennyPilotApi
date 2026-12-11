@@ -1,12 +1,15 @@
 using PennyPilotApi.DTOs;
+using PennyPilotApi.Models;
 
 namespace PennyPilotApi.Interfaces;
 
 public interface IUserService
 {
   Task<IEnumerable<UserResponseDto>> GetAllAsync();
+  Task<User?> GetByIdAsync(Guid id);
   Task<UserResponseDto?> GetByEmailAsync(string email);
-  Task<UserResponseDto> CreateAsync(CreateUserDto dto);
+  Task<User> CreateAsync(CreateUserDto dto);
   Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto);
-  Task<bool> DeleteAsync(string email);
+  Task<bool> DeleteAsync(Guid id);
+  Task UpdatePasswordHashAsync(User user);
 }

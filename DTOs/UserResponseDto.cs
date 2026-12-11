@@ -4,6 +4,8 @@ namespace PennyPilotApi.DTOs;
 
 public class UserResponseDto
 {
+  public Guid Id { get; set; }
+  
   [MinLength(3)]
   public string FirstName { get; set; } = "";
 

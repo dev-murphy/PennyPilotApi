@@ -8,38 +8,33 @@ using Microsoft.AspNetCore.Identity;
 
 namespace PennyPilotApi.Services;
 
-public class UserService(AppDbContext context, IPasswordHasher<User> passwordHasher) : IUserService
+public class UserService(
+  AppDbContext context,
+  IPasswordHasher<User> passwordHasher)
+: IUserService
 {
   private readonly AppDbContext _context = context;
   private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
   
   public async Task<IEnumerable<UserResponseDto>> GetAllAsync()
   {
-    var users = await _context.Users.ToListAsync();
-    return users.Select(user => new UserResponseDto
-    {
-      FirstName = user.FirstName,
-      LastName = user.LastName,
-      Email = user.Email
-    });
+    var users = await _context.Users.Select(u => MapToResponse(u)).ToListAsync();
+    return users;
   }
 
   public async Task<UserResponseDto?> GetByEmailAsync(string email)
   {
     var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-
-    if (user is null) return null;
-    var response = new UserResponseDto
-    {
-      FirstName = user.FirstName,
-      LastName = user.LastName,
-      Email = user.Email
-    };
-
-    return response;
+    return user is null ? null : MapToResponse(user);
   }
 
-  public async Task<UserResponseDto> CreateAsync(CreateUserDto user)
+  public async Task<User?> GetByIdAsync(Guid id)
+  {
+    var user = await _context.Users.FindAsync(id);
+    return user is null ? null : user;
+  }
+
+  public async Task<User> CreateAsync(CreateUserDto user)
   {
     var newUser = new User
     {
@@ -56,19 +51,12 @@ public class UserService(AppDbContext context, IPasswordHasher<User> passwordHas
 
     // Commit the user data to DB
     await _context.SaveChangesAsync();
-
-    return new UserResponseDto
-    {
-      FirstName = user.FirstName,
-      LastName = user.LastName,
-      Email = user.Email,
-    };
+    return newUser;
   }
 
   public async Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto)
   {
     var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-
     if (user is null) return null;
 
     user.FirstName = dto.FirstName;
@@ -76,24 +64,33 @@ public class UserService(AppDbContext context, IPasswordHasher<User> passwordHas
     user.UpdatedAt = DateTime.UtcNow;
 
     await _context.SaveChangesAsync();
-
-    return new UserResponseDto
-    {
-      FirstName = dto.FirstName,
-      LastName = dto.LastName,
-      Email = dto.Email
-    };
+    return MapToResponse(user);
   }
 
-  public async Task<bool> DeleteAsync(string email)
+  public async Task<bool> DeleteAsync(Guid id)
   {
-    var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+    var user = await _context.Users.FindAsync(id);
     if (user is null) return false;
 
     _context.Users.Remove(user);
-
     await _context.SaveChangesAsync();
-    
     return true;
+  }
+
+  public async Task UpdatePasswordHashAsync(User user)
+  {
+    _context.Users.Update(user);
+    await _context.SaveChangesAsync();
+  }
+
+  private static UserResponseDto MapToResponse(User user)
+  {
+    return new UserResponseDto
+    {
+      Id = user.Id,
+      FirstName = user.FirstName,
+      LastName = user.LastName,
+      Email = user.Email
+    };
   }
 }
