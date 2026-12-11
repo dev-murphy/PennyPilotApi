@@ -11,17 +11,16 @@ public class UsersController(IUserService userService) : ControllerBase
   private readonly IUserService _userService = userService;
 
   [HttpGet]
-  public async Task<IActionResult> GetUsers()
+  public async Task<IActionResult> GetUsers([FromQuery] string? email)
   {
+    if (email is not null)
+    {
+      var user = await _userService.GetByEmailAsync(email);
+      return Ok(user);
+    }
+    
     var users = await _userService.GetAllAsync();
     return Ok(users);
-  }
-
-  [HttpGet("email")]
-  public async Task<IActionResult> GetUserByEmail([FromQuery] string email)
-  {
-    var user = await _userService.GetByEmailAsync(email);
-    return user is null ? NotFound() : Ok(user);
   }
 
   [HttpPut]
