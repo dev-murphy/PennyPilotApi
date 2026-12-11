@@ -34,17 +34,17 @@ public class UserService(
     return user is null ? null : user;
   }
 
-  public async Task<User> CreateAsync(CreateUserDto user)
+  public async Task<User> CreateAsync(CreateUserDto dto)
   {
     var newUser = new User
     {
-      FirstName = user.FirstName,
-      LastName = user.LastName,
-      Email = user.Email
+      FirstName = dto.FirstName,
+      LastName = dto.LastName,
+      Email = dto.Email.Trim().ToLowerInvariant()
     };
 
     // Hash the password
-    newUser.PasswordHash = _passwordHasher.HashPassword(newUser, user.Password);
+    newUser.PasswordHash = _passwordHasher.HashPassword(newUser, dto.Password);
 
     // Add new user data to queue
     _context.Users.Add(newUser);

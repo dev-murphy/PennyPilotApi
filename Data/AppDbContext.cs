@@ -14,4 +14,15 @@ public class AppDbContext(
   public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
   public DbSet<Transaction> Transactions => Set<Transaction>();
   public DbSet<User> Users => Set<User>();
+
+  protected override void OnModelCreating(ModelBuilder modelBuilder)
+  {
+    modelBuilder.Entity<User>()
+      .HasIndex(user => new { user.Email })
+      .IsUnique();
+      
+    modelBuilder.Entity<Account>()
+      .HasIndex(acc => new { acc.Id, acc.UserId })
+      .IsUnique();
+  }
 }

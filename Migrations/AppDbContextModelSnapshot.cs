@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211014822_AddRefreshTokensAndUserRoles";
+    public override string LastMigrationId => "20261211152151_AddBalanceToAccount";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -36,6 +36,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccountType")
                     .HasColumnType("integer");
 
+                b.Property<decimal>("Balance")
+                    .HasColumnType("numeric");
+
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -54,6 +57,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Id", "UserId")
+                    .IsUnique();
 
                 b.ToTable("Accounts");
             });
@@ -262,6 +268,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("timestamp with time zone");
 
                 b.HasKey("Id");
+
+                b.HasIndex("Email")
+                    .IsUnique();
 
                 b.ToTable("Users");
             });
