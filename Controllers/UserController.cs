@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+
 using PennyPilotApi.DTOs;
 using PennyPilotApi.Interfaces;
+using System.Security.Claims;
 
 namespace PennyPilotApi.Controllers;
 
@@ -18,9 +21,39 @@ public class UsersController(IUserService userService) : ControllerBase
       var user = await _userService.GetByEmailAsync(email);
       return Ok(user);
     }
-    
+
     var users = await _userService.GetAllAsync();
     return Ok(users);
+  }
+
+  [Authorize]
+  [HttpGet("me")]
+  public async Task<IActionResult> GetCurrentUser()
+  {
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
+      throw new UnauthorizedAccessException(
+        "Unauthorized access to user information"
+      );
+
+    if (Guid.TryParse(userId, out Guid id))
+    {
+      var user = await _userService.GetByIdAsync(id);
+      
+      return user is null ? NotFound() : 
+      Ok(new UserResponseDto
+      {
+        Id = user.Id,
+        FirstName = user.FirstName,
+        LastName = user.LastName,
+        Email = user.PasswordHash,
+      });
+    }
+    else
+    {
+      throw new InvalidOperationException(
+        "Invalid user information."
+      );
+    }
   }
 
   [HttpPut]
@@ -34,6 +67,6 @@ public class UsersController(IUserService userService) : ControllerBase
   public async Task<IActionResult> DeleteUser([FromRoute] Guid id)
   {
     var isDeleted = await _userService.DeleteAsync(id);
-    return !isDeleted ? NotFound() : Ok(isDeleted);
+    return !isDeleted ? NotFound() : NoContent();
   }
 }

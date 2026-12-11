@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.DTOs;
-using Microsoft.AspNetCore.Authorization;
 
 namespace PennyPilotApi.Controllers;
 
@@ -27,11 +27,16 @@ public class AuthController(IAuthService authService): ControllerBase
 
   [Authorize]
   [HttpPost("logout")]
-  public async Task<IActionResult> Logout()
+  public async Task<IActionResult> Logout(RefreshTokenRequest request)
   {
-    return Ok(new
-    {
-      Message = "Logged out successfully"
-    });
+    await _authService.LogoutAsync(request.RefreshToken);
+    return NoContent();
+  }
+
+  [HttpPost("refresh")]
+  public async Task<IActionResult> Refresh(RefreshTokenRequest request)
+  {
+    var result = await _authService.RefreshTokenAsync(request.RefreshToken);
+    return Ok(result);
   }
 }

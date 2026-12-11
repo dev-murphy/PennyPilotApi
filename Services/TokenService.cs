@@ -1,7 +1,8 @@
+using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.IdentityModel.Tokens;
 using PennyPilotApi.Interfaces;
 
 namespace PennyPilotApi.Services;
@@ -36,5 +37,19 @@ public class TokenService(IConfiguration configuration) : ITokenService
     );
 
     return new JwtSecurityTokenHandler().WriteToken(token);
+  }
+
+  public string GenerateRefreshToken()
+  {
+    var randomBytes = RandomNumberGenerator.GetBytes(64);
+    return Convert.ToBase64String(randomBytes);
+  }
+
+  public string HashRefreshToken(string token)
+  {
+    var bytes = SHA256.HashData(
+      Encoding.UTF8.GetBytes(token)
+    );
+    return Convert.ToBase64String(bytes);
   }
 }

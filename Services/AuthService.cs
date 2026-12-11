@@ -2,16 +2,22 @@ using PennyPilotApi.DTOs;
 using PennyPilotApi.Models;
 using PennyPilotApi.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using PennyPilotApi.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace PennyPilotApi.Services;
 
 public class AuthService(
+  AppDbContext context,
   IUserService userService,
+  IRefreshTokenService refreshTokenService,
   ITokenService tokenService,
   IPasswordHasher<User> passwordHasher) 
 : IAuthService
 {
+  private readonly AppDbContext _context = context;
   private readonly IUserService _userService = userService;
+  private readonly IRefreshTokenService _refreshTokenService = refreshTokenService;
   private readonly ITokenService _tokenService = tokenService;
   private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
 
@@ -48,7 +54,7 @@ public class AuthService(
     var user = await _userService.GetByIdAsync(response.Id) ?? throw new UnauthorizedAccessException(
       "User not found"
     );
-   
+
     var result = _passwordHasher.VerifyHashedPassword(
       user,
       user.PasswordHash,
@@ -72,11 +78,15 @@ public class AuthService(
       await _userService.UpdatePasswordHashAsync(user);
     }
 
-    var token = _tokenService.CreateToken(user.Email, "User");
+    var token = _tokenService.CreateToken(user.Id.ToString(), "User");
+    var refreshToken = _tokenService.GenerateRefreshToken();
+
+    await _refreshTokenService.CreateAsync(user.Id, refreshToken);
 
     return new AuthResponseDto
     {
       AccessToken = token,
+      RefreshToken = refreshToken,
       TokenType = "Bearer",
       ExpiresAt = DateTime.UtcNow.AddHours(1),
       User = new UserResponseDto
@@ -89,8 +99,40 @@ public class AuthService(
     };
   }
 
-  public Task LogoutAsync()
+  public async Task<AuthResponseDto> RefreshTokenAsync(string token)
   {
-    return Task.CompletedTask;
+    var tokenHash = _tokenService.HashRefreshToken(token);
+
+    var storedToken = await _context.RefreshTokens
+      .Include(x => x.User)
+      .FirstOrDefaultAsync(x => x.TokenHash == tokenHash);
+
+    if (storedToken == null || storedToken.RevokedAt != null || storedToken.ExpiresAt <= DateTime.UtcNow)
+    {
+      throw new UnauthorizedAccessException(
+        "Invalid or expired refresh token."
+      );
+    }
+
+    var newAccessToken = _tokenService.CreateToken(storedToken.User.Id.ToString(), storedToken.User.Role);
+    var newRefreshToken = await _refreshTokenService.UpdateAsync(storedToken);
+
+    return new AuthResponseDto
+    {
+      AccessToken = newAccessToken,
+      RefreshToken = newRefreshToken,
+      ExpiresAt = DateTime.UtcNow.AddMinutes(15)
+    };
+  }
+
+  public async Task LogoutAsync(string token)
+  {
+    var tokenHash = _tokenService.HashRefreshToken(token);
+    var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash);
+
+    if (storedToken == null || storedToken.RevokedAt != null) return;
+    storedToken.RevokedAt = DateTime.UtcNow;
+
+    await _context.SaveChangesAsync();
   }
 }
