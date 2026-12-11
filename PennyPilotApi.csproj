@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <AssemblyVersion>$(Version).0</AssemblyVersion>
     <FileVersion>$(Version).0</FileVersion>
     <UserSecretsId>0876e69e-00ec-49d4-b5f0-ab000eeb2f8e</UserSecretsId>
