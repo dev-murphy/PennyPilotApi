@@ -10,7 +10,7 @@ namespace PennyPilotApi.Services;
 
 public class TokenService(IConfiguration configuration) : ITokenService
 {
-  public string CreateToken(string userId, string role)
+  public string CreateToken(string userId, string role, DateTime expiryTime)
   {
     var claims = new[]
     {
@@ -33,7 +33,7 @@ public class TokenService(IConfiguration configuration) : ITokenService
       issuer: configuration["Jwt:Issuer"],
       audience: configuration["Jwt:Audience"],
       claims: claims,
-      expires: DateTime.UtcNow.AddMinutes(20),
+      expires: expiryTime,
       signingCredentials: credentials
     );
 
