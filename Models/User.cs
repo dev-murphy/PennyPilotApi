@@ -7,4 +7,6 @@ public class User: BaseEntity
   public string Email { get; set; } = "";
   public string PasswordHash { get; set; } = "";
   public string Role { get; set; } = "User";
+  public ICollection<Account> Accounts { get; set; } = new HashSet<Account>();
+  public ICollection<Category> Categories { get; set; } = new HashSet<Category>();
 }
