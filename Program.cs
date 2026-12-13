@@ -10,6 +10,7 @@ using PennyPilotApi.Data;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.Services;
 using PennyPilotApi.Models;
+using PennyPilotApi.Data.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,11 +18,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-builder.Services.AddControllers().AddJsonOptions(options => {
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
   options.JsonSerializerOptions.Converters.Add(
     new JsonStringEnumConverter()
   );
 });
+
+// Services for controllers
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<ITokenService, TokenService>();
@@ -29,6 +33,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 
 // --- DATABASE CONFIGURATION ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -41,8 +46,21 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-  options.UseNpgsql(connectionString)
-);
+{
+  options.UseNpgsql(connectionString);
+  options.UseSeeding((context, _) =>
+    {
+      CurrencySeeder.Seed(
+        (AppDbContext)context
+      );
+    });
+
+  options.UseAsyncSeeding(async (context, _, cancellationToken) =>
+    {
+      await CurrencySeeder.SeedAsync((AppDbContext)context, cancellationToken);
+    }
+  );
+});
 
 // --- JWT TOKEN CONFIGURATION ---
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT key is missing");
@@ -66,7 +84,7 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
-  
+
 var app = builder.Build();
 
 app.MapControllers();
@@ -87,4 +105,13 @@ app.MapGet("/", () =>
   return "Penny Pilot API is running";
 });
 
-app.Run();
+// Run database seeder
+using (var scope = app.Services.CreateScope())
+{
+  var context = scope.ServiceProvider
+    .GetRequiredService<AppDbContext>();
+
+  await CurrencySeeder.SeedAsync(context);
+}
+
+  app.Run();
