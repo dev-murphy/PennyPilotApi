@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213150632_AddAccountToTransactionTable";
+    public override string LastMigrationId => "20261213174532_AddRefreshTokenFamily";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -43,7 +43,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("Currency")
+                b.Property<string>("CurrencyCode")
                     .IsRequired()
                     .HasColumnType("text");
 
@@ -59,8 +59,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("UserId")
-                    .IsUnique();
+                b.HasIndex("CurrencyCode");
+
+                b.HasIndex("UserId");
 
                 b.ToTable("Accounts");
             });
@@ -130,6 +131,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("Code")
+                    .IsUnique();
+
                 b.ToTable("Currencies");
             });
 
@@ -182,6 +186,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("ExpiresAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<DateTime>("FamilyExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("FamilyId")
+                    .HasColumnType("uuid");
+
                 b.Property<string>("ReplacedByTokenHash")
                     .HasColumnType("text");
 
@@ -199,6 +209,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("FamilyId");
 
                 b.HasIndex("TokenHash")
                     .IsUnique();
@@ -226,7 +238,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
-                b.Property<string>("Currency")
+                b.Property<string>("CurrencyCode")
                     .IsRequired()
                     .HasColumnType("text");
 
@@ -244,11 +256,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("AccountId");
-
                 b.HasIndex("CategoryId");
 
+                b.HasIndex("CurrencyCode");
+
                 b.HasIndex("UserId");
+
+                b.HasIndex("AccountId", "UserId");
 
                 b.ToTable("Transactions");
             });
@@ -295,11 +309,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("PennyPilotApi.Models.Account", b =>
             {
+                b.HasOne("PennyPilotApi.Models.Currency", "Currency")
+                    .WithMany()
+                    .HasForeignKey("CurrencyCode")
+                    .HasPrincipalKey("Code")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
                 b.HasOne("PennyPilotApi.Models.User", "User")
                     .WithMany("Accounts")
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Currency");
 
                 b.Navigation("User");
             });
@@ -356,6 +379,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .WithMany()
                     .HasForeignKey("CategoryId");
 
+                b.HasOne("PennyPilotApi.Models.Currency", "Currency")
+                    .WithMany()
+                    .HasForeignKey("CurrencyCode")
+                    .HasPrincipalKey("Code")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
                 b.HasOne("PennyPilotApi.Models.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
@@ -365,6 +395,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Account");
 
                 b.Navigation("Category");
+
+                b.Navigation("Currency");
 
                 b.Navigation("User");
             });
