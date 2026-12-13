@@ -9,7 +9,8 @@ public class Transaction: BaseEntity
   public Guid AccountId { get; set; }
   public Account Account { get; set; } = null!;
   public decimal Amount { get; set; }
-  public string Currency { get; set; } = "JMD";
+  public string CurrencyCode { get; set; } = "JMD";
+  public Currency Currency { get; set; } = null!;
   public string? Description { get; set; }
   public DateOnly TransactionDate { get; set; }
 }

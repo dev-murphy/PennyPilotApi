@@ -6,7 +6,8 @@ public class Account: BaseEntity
   public User User { get; set; } = null!;
   public string Name { get; set; } = "";
   public AccountType AccountType { get; set; }
-  public string Currency { get; set; } = "JMD";
+  public string CurrencyCode { get; set; } = "JMD";
+  public Currency Currency { get; set; } = null!;
   public decimal Balance { get; set; }
 }
 
