@@ -6,6 +6,8 @@ public class Transaction: BaseEntity
   public User User { get; set; } = null!;
   public Guid? CategoryId { get; set; }
   public Category? Category { get; set; }
+  public Guid AccountId { get; set; }
+  public Account Account { get; set; } = null!;
   public decimal Amount { get; set; }
   public string Currency { get; set; } = "JMD";
   public string? Description { get; set; }

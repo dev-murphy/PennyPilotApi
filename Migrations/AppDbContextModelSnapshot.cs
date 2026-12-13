@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213150037_AddUniqueRefreshTokenForTokenHash";
+    public override string LastMigrationId => "20261213150632_AddAccountToTransactionTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -59,9 +59,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("UserId");
-
-                b.HasIndex("Id", "UserId")
+                b.HasIndex("UserId")
                     .IsUnique();
 
                 b.ToTable("Accounts");
@@ -216,6 +214,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid");
 
+                b.Property<Guid>("AccountId")
+                    .HasColumnType("uuid");
+
                 b.Property<decimal>("Amount")
                     .HasColumnType("numeric");
 
@@ -242,6 +243,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("AccountId");
 
                 b.HasIndex("CategoryId");
 
@@ -343,6 +346,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("PennyPilotApi.Models.Transaction", b =>
             {
+                b.HasOne("PennyPilotApi.Models.Account", "Account")
+                    .WithMany()
+                    .HasForeignKey("AccountId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
                 b.HasOne("PennyPilotApi.Models.Category", "Category")
                     .WithMany()
                     .HasForeignKey("CategoryId");
@@ -352,6 +361,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+
+                b.Navigation("Account");
 
                 b.Navigation("Category");
 
