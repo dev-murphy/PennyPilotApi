@@ -1,5 +1,4 @@
 using PennyPilotApi.DTOs.Account;
-using PennyPilotApi.Models;
 
 namespace PennyPilotApi.Interfaces;
 
