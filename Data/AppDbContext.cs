@@ -36,8 +36,9 @@ public class AppDbContext(
       .HasForeignKey(c => c.UserId)
       .OnDelete(DeleteBehavior.Cascade);
 
+    // Account
     modelBuilder.Entity<Account>()
-      .HasIndex(acc => new { acc.Id, acc.UserId })
+      .HasIndex(acc => new { acc.UserId })
       .IsUnique();
 
     // Refresh Tokens
