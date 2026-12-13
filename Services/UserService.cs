@@ -38,7 +38,7 @@ public class UserService(
 
   public async Task<User> CreateAsync(CreateUserDto dto)
   {
-    var exisingUser = _context.Users.FirstOrDefaultAsync(user => user.Email == dto.Email);
+    var exisingUser = await _context.Users.FirstOrDefaultAsync(user => user.Email == dto.Email);
     if (exisingUser is not null)
     {
       throw new DuplicateUserException("Invalid email or password");
