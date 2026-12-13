@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211152151_AddBalanceToAccount";
+    public override string LastMigrationId => "20261211195205_AddUserRelationsAndFixedModels";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -58,6 +58,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("UserId");
+
                 b.HasIndex("Id", "UserId")
                     .IsUnique();
 
@@ -77,17 +79,18 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<Guid>("OwnerUserId")
-                    .HasColumnType("uuid");
-
-                b.Property<string>("Type")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Type")
+                    .HasColumnType("integer");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<Guid?>("UserId")
+                    .HasColumnType("uuid");
+
                 b.HasKey("Id");
+
+                b.HasIndex("UserId");
 
                 b.ToTable("Categories");
             });
@@ -221,9 +224,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("TransactionDate")
                     .HasColumnType("date");
 
-                b.Property<int>("Type")
-                    .HasColumnType("integer");
-
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -231,6 +231,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CategoryId");
+
+                b.HasIndex("UserId");
 
                 b.ToTable("Transactions");
             });
@@ -275,6 +279,26 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Users");
             });
 
+        modelBuilder.Entity("PennyPilotApi.Models.Account", b =>
+            {
+                b.HasOne("PennyPilotApi.Models.User", "User")
+                    .WithMany("Accounts")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("PennyPilotApi.Models.Category", b =>
+            {
+                b.HasOne("PennyPilotApi.Models.User", "User")
+                    .WithMany("Categories")
+                    .HasForeignKey("UserId");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("PennyPilotApi.Models.ExchangeRate", b =>
             {
                 b.HasOne("PennyPilotApi.Models.Currency", "FromCurrency")
@@ -303,6 +327,30 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("PennyPilotApi.Models.Transaction", b =>
+            {
+                b.HasOne("PennyPilotApi.Models.Category", "Category")
+                    .WithMany()
+                    .HasForeignKey("CategoryId");
+
+                b.HasOne("PennyPilotApi.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Category");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("PennyPilotApi.Models.User", b =>
+            {
+                b.Navigation("Accounts");
+
+                b.Navigation("Categories");
             });
 #pragma warning restore 612, 618
     }

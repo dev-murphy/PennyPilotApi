@@ -17,9 +17,23 @@ public class AppDbContext(
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
+    base.OnModelCreating(modelBuilder);
+
     modelBuilder.Entity<User>()
       .HasIndex(user => new { user.Email })
       .IsUnique();
+
+    // User -> Account
+    modelBuilder.Entity<User>()
+      .HasMany(u => u.Accounts)
+      .WithOne(a => a.User)
+      .HasForeignKey(a => a.UserId);
+
+    // User -> Category
+    modelBuilder.Entity<User>()
+      .HasMany(u => u.Categories)
+      .WithOne(c => c.User)
+      .HasForeignKey(c => c.UserId);
       
     modelBuilder.Entity<Account>()
       .HasIndex(acc => new { acc.Id, acc.UserId })
