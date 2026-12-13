@@ -53,7 +53,6 @@ public class AccountService(AppDbContext context): IAccountService
     account.Name = dto.Name;
     account.AccountType = dto.AccountType;
     account.Currency = dto.Currency;
-    account.Balance = dto.Balance;
     account.UpdatedAt = DateTime.UtcNow;
 
     await _context.SaveChangesAsync();
