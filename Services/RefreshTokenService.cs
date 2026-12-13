@@ -55,9 +55,8 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
     {
       if (stored?.ReplacedByTokenHash != null)
       {
-        await _context.RefreshTokens
-          .Where(t => t.FamilyId == stored.FamilyId && t.RevokedAt == null)
-          .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now));
+        await RevokeFamilyByIdAsync(stored.FamilyId);
+        await tx.CommitAsync();
       }
       throw new UnauthorizedAccessException("Invalid or expired refresh token.");
     }
@@ -68,7 +67,7 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
       TokenHash = newHash,
       FamilyId = stored.FamilyId,
       FamilyExpiresAt = stored.FamilyExpiresAt,
-      ExpiresAt = now.AddDays(7) > stored.FamilyExpiresAt ? now.AddDays(7) : stored.FamilyExpiresAt
+      ExpiresAt = now.AddDays(7) < stored.FamilyExpiresAt ? now.AddDays(7) : stored.FamilyExpiresAt
     });
 
     await _context.SaveChangesAsync();
@@ -80,7 +79,7 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
   {
     var tokenHash = _tokenService.HashRefreshToken(refreshToken);
     var familyId = await _context.RefreshTokens
-      .Where(t => t.TokenHash == refreshToken && t.UserId == userId)
+      .Where(t => t.TokenHash == tokenHash && t.UserId == userId)
       .Select(t => (Guid?)t.FamilyId)
       .FirstOrDefaultAsync();
 
