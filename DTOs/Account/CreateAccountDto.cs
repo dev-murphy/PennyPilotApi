@@ -14,7 +14,6 @@ public class CreateAccountDto
   public AccountType AccountType { get; set; }
 
   [Required]
-  [Precision(18,2)]
   public decimal Balance { get; set; } 
 
   public string Currency { get; set; } = "JMD";

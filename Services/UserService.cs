@@ -24,7 +24,8 @@ public class UserService(
 
   public async Task<UserResponseDto?> GetByEmailAsync(string email)
   {
-    var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+    var normalized = email.Trim().ToLowerInvariant();
+    var user = await _context.Users.FirstOrDefaultAsync(u =>  u.Email == normalized);
     return user is null ? null : MapToResponse(user);
   }
 
@@ -90,7 +91,8 @@ public class UserService(
       Id = user.Id,
       FirstName = user.FirstName,
       LastName = user.LastName,
-      Email = user.Email
+      Email = user.Email,
+      Role = user.Role
     };
   }
 }

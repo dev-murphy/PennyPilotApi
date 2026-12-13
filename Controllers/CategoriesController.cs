@@ -17,8 +17,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpGet]
   public async Task<IActionResult> GetAllCategories()
   {
-    var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-    Guid? userId = id is null ? null : Guid.Parse(id);
+    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     var categories = await _categoryService.GetAllAsync(userId);
     return Ok(categories);
   }
@@ -26,55 +25,32 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpGet("{categoryId:guid}")]
   public async Task<IActionResult> GetCategoryById([FromRoute] Guid categoryId)
   {
-    var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-    Guid? userId = id is null ? null : Guid.Parse(id);
+    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
     var category = await _categoryService.GetByIdAsync(categoryId, userId);
-
     return category is null ? NotFound() : Ok(category);
   }
 
   [HttpPost]
   public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryDto dto)
   {
-    var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-    if (Guid.TryParse(id, out Guid userId))
-    {
-      var newCategory = await _categoryService.CreateAsync(dto, userId);
-      return Ok(newCategory);
-    }
-    else
-    {
-      return Unauthorized();
-    }
+    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var newCategory = await _categoryService.CreateAsync(dto, userId);
+    return Ok(newCategory);
   }
 
   [HttpPut("{categoryId:guid}")]
   public async Task<IActionResult> UpdateCategory([FromRoute] Guid categoryId, [FromBody] UpdateCategoryDto dto)
   {
-    var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-    if (Guid.TryParse(id, out Guid userId))
-    {
-      var updatedCategory = await _categoryService.UpdateAsync(dto, categoryId, userId);
-      return updatedCategory is null ? NotFound() : Ok(updatedCategory);
-    }
-    else
-    {
-      return Unauthorized();
-    }
+    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var updatedCategory = await _categoryService.UpdateAsync(dto, categoryId, userId);
+    return updatedCategory is null ? NotFound() : Ok(updatedCategory);
   }
 
   [HttpDelete("{categoryId:guid}")]
   public async Task<IActionResult> DeleteCategory([FromRoute] Guid categoryId)
   {
-    var id = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-    if (Guid.TryParse(id, out Guid userId))
-    {
-      var isDeleted = await _categoryService.DeleteAsync(categoryId, userId);
-      return isDeleted ? NoContent() : NotFound();
-    }
-    else
-    {
-      return Unauthorized();
-    }
+    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var isDeleted = await _categoryService.DeleteAsync(categoryId, userId);
+    return isDeleted ? NoContent() : NotFound();
   }
 }

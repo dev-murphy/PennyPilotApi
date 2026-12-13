@@ -23,7 +23,7 @@ public class CategoryService(AppDbContext context): ICategoryService
 
   public async Task<CategoryResponseDto?> GetByIdAsync(Guid id, Guid? userId)
   {
-    var category = await _context.Categories.FirstOrDefaultAsync(ct => ct.Id == id || ct.UserId == userId);
+    var category = await _context.Categories.FirstOrDefaultAsync(ct => ct.Id == id && (ct.UserId == userId || ct.UserId == null));
     return category is null ? null : MapToResponse(category);
   }
 

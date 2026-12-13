@@ -7,6 +7,7 @@ using System.Security.Claims;
 
 namespace PennyPilotApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class UsersController(IUserService userService) : ControllerBase
@@ -14,6 +15,7 @@ public class UsersController(IUserService userService) : ControllerBase
   private readonly IUserService _userService = userService;
 
   [HttpGet]
+  [Authorize(Roles = "Admin")]
   public async Task<IActionResult> GetUsers([FromQuery] string? email)
   {
     if (email is not null)
@@ -26,7 +28,6 @@ public class UsersController(IUserService userService) : ControllerBase
     return Ok(users);
   }
 
-  [Authorize]
   [HttpGet("me")]
   public async Task<IActionResult> GetCurrentUser()
   {
@@ -45,7 +46,8 @@ public class UsersController(IUserService userService) : ControllerBase
         Id = user.Id,
         FirstName = user.FirstName,
         LastName = user.LastName,
-        Email = user.PasswordHash,
+        Email = user.Email,
+        Role = user.Role
       });
     }
     else
@@ -57,6 +59,7 @@ public class UsersController(IUserService userService) : ControllerBase
   }
 
   [HttpPut]
+  [Authorize(Roles = "Admin")]
   public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto dto)
   {
     var user = await _userService.UpdateAsync(dto);
@@ -64,6 +67,7 @@ public class UsersController(IUserService userService) : ControllerBase
   }
 
   [HttpDelete("{id:guid}")]
+  [Authorize(Roles = "Admin")]
   public async Task<IActionResult> DeleteUser([FromRoute] Guid id)
   {
     var isDeleted = await _userService.DeleteAsync(id);

@@ -65,7 +65,7 @@ public class AccountsController(IAccountService accountService) : ControllerBase
     if (Guid.TryParse(id, out Guid userId))
     {
       var updatedAccount = await _accountService.UpdateAsync(accountId, userId, dto);
-      return Ok(updatedAccount);
+      return updatedAccount is null ? NotFound() : Ok(updatedAccount);
     }
     else
     {

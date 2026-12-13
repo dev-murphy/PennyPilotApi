@@ -30,19 +30,23 @@ public class AuthService(
       "User could not be retreived after registration"
     );
 
-    var token = _tokenService.CreateToken(user.Id.ToString(), "");
+    var token = _tokenService.CreateToken(user.Id.ToString(), "User");
+    var refreshToken = _tokenService.GenerateRefreshToken();
+    await _refreshTokenService.CreateAsync(user.Id, refreshToken);
 
     return new AuthResponseDto
     {
       AccessToken = token,
       TokenType = "Bearer",
+      RefreshToken = refreshToken,
       ExpiresAt = DateTime.UtcNow.AddHours(1),
       User = new UserResponseDto
       {
         Id = result.Id,
         FirstName = result.FirstName,
         LastName = result.LastName,
-        Email = result.Email
+        Email = result.Email,
+        Role = result.Role
       }
     };
   }
@@ -96,7 +100,8 @@ public class AuthService(
         Id = user.Id,
         FirstName = user.FirstName,
         LastName = user.LastName,
-        Email = user.Email
+        Email = user.Email,
+        Role = user.Role
       }
     };
   }
