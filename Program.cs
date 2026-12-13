@@ -11,6 +11,7 @@ using PennyPilotApi.Interfaces;
 using PennyPilotApi.Services;
 using PennyPilotApi.Models;
 using PennyPilotApi.Data.Seeders;
+using PennyPilotApi.Exceptions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -84,6 +85,7 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
