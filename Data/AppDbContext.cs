@@ -19,6 +19,7 @@ public class AppDbContext(
   {
     base.OnModelCreating(modelBuilder);
 
+    // User 
     modelBuilder.Entity<User>()
       .HasIndex(user => new { user.Email })
       .IsUnique();
@@ -38,12 +39,40 @@ public class AppDbContext(
 
     // Account
     modelBuilder.Entity<Account>()
-      .HasIndex(acc => new { acc.UserId })
+      .HasIndex(acc => new { acc.UserId });
+
+    // Account -> Currency
+    modelBuilder.Entity<Account>()
+      .HasOne(acc => acc.Currency)
+      .WithMany()
+      .HasPrincipalKey(c => c.Code)
+      .HasForeignKey(acc => acc.CurrencyCode)
+      .OnDelete(DeleteBehavior.Restrict);
+
+    // Transaction
+    modelBuilder.Entity<Transaction>()
+      .HasIndex(t => new { t.AccountId, t.UserId });
+      
+    // Transaction -> Currency
+    modelBuilder.Entity<Transaction>()
+      .HasOne(t => t.Currency)
+      .WithMany()
+      .HasPrincipalKey(c => c.Code)
+      .HasForeignKey(t => t.CurrencyCode)
+      .OnDelete(DeleteBehavior.Restrict);
+
+    // Currency
+    modelBuilder.Entity<Currency>()
+      .HasIndex(curr => new { curr.Code })
       .IsUnique();
 
     // Refresh Tokens
     modelBuilder.Entity<RefreshToken>()
       .HasIndex(token => new { token.TokenHash })
       .IsUnique();
+
+    // Refresh Tokens FamilyId Index
+    modelBuilder.Entity<RefreshToken>()
+      .HasIndex(token => token.FamilyId);
   }
 }
