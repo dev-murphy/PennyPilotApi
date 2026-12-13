@@ -105,6 +105,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 var app = builder.Build();
 
 app.UseRateLimiter();
+app.UseExceptionHandler();
 app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
