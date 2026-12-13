@@ -94,6 +94,8 @@ builder.Services.AddControllers().AddJsonOptions(options =>
   );
 });
 
+builder.Services.AddProblemDetails();
+
 // Services for controllers
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
