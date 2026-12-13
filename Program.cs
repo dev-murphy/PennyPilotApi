@@ -148,9 +148,9 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseAuthentication();
 app.UseRateLimiter();
 app.MapControllers();
-app.UseAuthentication();
 app.UseAuthorization();
 
 // Configure the HTTP request pipeline.
