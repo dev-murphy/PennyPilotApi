@@ -38,7 +38,9 @@ public class UserService(
 
   public async Task<User> CreateAsync(CreateUserDto dto)
   {
-    var exisingUser = await _context.Users.FirstOrDefaultAsync(user => user.Email == dto.Email);
+    var normalizedEmail  = dto.Email.Trim().ToLowerInvariant();
+    var exisingUser = await _context.Users.FirstOrDefaultAsync(user => user.Email == normalizedEmail);
+
     if (exisingUser is not null)
     {
       throw new DuplicateUserException("Invalid email or password");
@@ -48,7 +50,7 @@ public class UserService(
     {
       FirstName = dto.FirstName,
       LastName = dto.LastName,
-      Email = dto.Email.Trim().ToLowerInvariant()
+      Email = normalizedEmail
     };
 
     // Hash the password
@@ -64,7 +66,8 @@ public class UserService(
 
   public async Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto)
   {
-    var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
+    var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+    var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
     if (user is null) return null;
 
     user.FirstName = dto.FirstName;
