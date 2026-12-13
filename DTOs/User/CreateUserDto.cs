@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace PennyPilotApi.DTOs;
+namespace PennyPilotApi.DTOs.User;
 
 public class CreateUserDto
 {

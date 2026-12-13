@@ -1,4 +1,5 @@
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.Auth;
+using PennyPilotApi.DTOs.User;
 
 namespace PennyPilotApi.Interfaces;
 

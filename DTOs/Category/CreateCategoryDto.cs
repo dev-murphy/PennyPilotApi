@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using PennyPilotApi.Models;
 
-namespace PennyPilotApi.DTOs;
+namespace PennyPilotApi.DTOs.Category;
 
 public class CreateCategoryDto
 {

@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.Models;
 using PennyPilotApi.Data;
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.Category;
 
 namespace PennyPilotApi.Services;
 

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using PennyPilotApi.Models;
 
-namespace PennyPilotApi.DTOs;
+namespace PennyPilotApi.DTOs.Account;
 
 public class CreateAccountDto
 {

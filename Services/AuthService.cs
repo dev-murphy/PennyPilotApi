@@ -1,9 +1,11 @@
-using PennyPilotApi.DTOs;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+using PennyPilotApi.DTOs.User;
+using PennyPilotApi.DTOs.Auth;
 using PennyPilotApi.Models;
 using PennyPilotApi.Interfaces;
-using Microsoft.AspNetCore.Identity;
 using PennyPilotApi.Data;
-using Microsoft.EntityFrameworkCore;
 
 namespace PennyPilotApi.Services;
 

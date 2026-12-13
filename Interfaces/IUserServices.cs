@@ -1,4 +1,4 @@
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.User;
 using PennyPilotApi.Models;
 
 namespace PennyPilotApi.Interfaces;

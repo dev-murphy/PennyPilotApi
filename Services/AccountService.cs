@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PennyPilotApi.Data;
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.Account;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.Models;
 

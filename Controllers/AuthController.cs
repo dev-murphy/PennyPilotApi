@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+
 using PennyPilotApi.Interfaces;
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.Auth;
+using PennyPilotApi.DTOs.User;
 
 namespace PennyPilotApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuthController(IAuthService authService): ControllerBase
+public class AuthController(IAuthService authService) : ControllerBase
 {
   private readonly IAuthService _authService = authService;
 

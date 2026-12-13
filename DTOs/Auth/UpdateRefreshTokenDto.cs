@@ -1,6 +1,6 @@
 using PennyPilotApi.Models;
 
-namespace PennyPilotApi.DTOs;
+namespace PennyPilotApi.DTOs.Auth;
 
 public class UpdateRefreshTokenDto
 {

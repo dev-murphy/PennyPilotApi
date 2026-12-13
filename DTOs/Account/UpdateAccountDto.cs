@@ -1,13 +1,14 @@
+using Microsoft.EntityFrameworkCore;
 using PennyPilotApi.Models;
 
-namespace PennyPilotApi.DTOs;
+namespace PennyPilotApi.DTOs.Account;
 
-public class AccountResponseDto
+public class UpdateAccountDto
 {
-  public Guid Id { get; set; }
   public string Name { get; set; } = "";
   public AccountType AccountType { get; set; }
   public string Currency { get; set; } = "";
+  
+  [Precision(18, 2)]
   public decimal Balance { get; set; }
-  public Guid UserId { get; set; }
 }

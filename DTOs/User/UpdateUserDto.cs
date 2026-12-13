@@ -1,11 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace PennyPilotApi.DTOs;
+namespace PennyPilotApi.DTOs.User;
 
-public class UserResponseDto
+public class UpdateUserDto
 {
-  public Guid Id { get; set; }
-  
   [MinLength(3)]
   public string FirstName { get; set; } = "";
 
@@ -14,4 +12,6 @@ public class UserResponseDto
 
   [EmailAddress]
   public string Email { get; set; } = "";
+
+  public string PasswordHash { get; set; } = "";
 }

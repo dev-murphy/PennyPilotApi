@@ -1,4 +1,4 @@
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.Category;
 
 namespace PennyPilotApi.Interfaces;
 

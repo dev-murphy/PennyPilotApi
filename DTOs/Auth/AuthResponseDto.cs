@@ -1,4 +1,6 @@
-namespace PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.User;
+
+namespace PennyPilotApi.DTOs.Auth;
 
 public class AuthResponseDto
 {

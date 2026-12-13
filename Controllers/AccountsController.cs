@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PennyPilotApi.DTOs;
+using PennyPilotApi.DTOs.Account;
 using PennyPilotApi.Interfaces;
 
 namespace PennyPilotApi.Controllers;
