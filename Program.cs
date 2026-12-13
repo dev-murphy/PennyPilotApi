@@ -28,7 +28,7 @@ builder.Services.AddRateLimiter(options =>
     options.GlobalLimiter = PartitionedRateLimiter
       .Create<HttpContext, string>(ctx =>
         RateLimitPartition.GetFixedWindowLimiter(
-          partitionKey: ctx.Connection.RemoteIpAddress is null ? "unknown" : $"{ctx.Connection.RemoteIpAddress}:{ctx.Request.Path}",
+          partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
           factory: _ => new FixedWindowRateLimiterOptions
           {
             PermitLimit = 100,
@@ -90,7 +90,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
   options.JsonSerializerOptions.Converters.Add(
-    new JsonStringEnumConverter()
+    new JsonStringEnumConverter(allowIntegerValues: false)
   );
 });
 
@@ -157,8 +157,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
-app.UseRateLimiter();
 app.UseExceptionHandler();
+app.UseRateLimiter();
 app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();

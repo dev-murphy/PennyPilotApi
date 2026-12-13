@@ -11,7 +11,7 @@ namespace PennyPilotApi.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-[EnableRateLimiting("fixed")]
+[EnableRateLimiting("SensitivePolicy")]
 public class CategoriesController(ICategoryService categoryService) : ControllerBase
 {
   private readonly ICategoryService _categoryService = categoryService;

@@ -132,10 +132,11 @@ public class AuthService(
     };
   }
 
-  public async Task LogoutAsync(string token)
+
+  public async Task LogoutAsync(string token, Guid userId)
   {
     var tokenHash = _tokenService.HashRefreshToken(token);
-    var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash);
+    var storedToken = await _context.RefreshTokens.FirstOrDefaultAsync(x => x.TokenHash == tokenHash && x.UserId == userId);
 
     if (storedToken == null || storedToken.RevokedAt != null) return;
     storedToken.RevokedAt = DateTime.UtcNow;

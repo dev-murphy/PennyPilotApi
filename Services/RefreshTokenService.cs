@@ -25,7 +25,9 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
 
   public async Task<string> UpdateAsync(RefreshToken token)
   {
-    var newRefreshToken = _tokenService.GenerateRefreshToken();
+    var newRefreshToken = _tokenService.GenerateRefreshToken() ?? throw new InvalidOperationException(
+      "Invalid or expired refresh token"
+    );
     var newRefreshTokenHash = _tokenService.HashRefreshToken(newRefreshToken);
     
     token.RevokedAt = DateTime.UtcNow;
@@ -42,13 +44,6 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
     _context.RefreshTokens.Add(refreshEntity);
     await _context.SaveChangesAsync();
 
-    if (newRefreshToken is null)
-    {
-      throw new InvalidOperationException(
-        "Invalid or expired refresh token"
-      );
-    }
-    
     return newRefreshToken;
   }
 }

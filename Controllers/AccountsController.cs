@@ -11,7 +11,7 @@ namespace PennyPilotApi.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-[EnableRateLimiting("fixed")]
+[EnableRateLimiting("SensitivePolicy")]
 public class AccountsController(IAccountService accountService) : ControllerBase
 {
   private readonly IAccountService _accountService = accountService;

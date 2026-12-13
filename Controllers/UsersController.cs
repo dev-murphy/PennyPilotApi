@@ -11,7 +11,7 @@ namespace PennyPilotApi.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
-[EnableRateLimiting("fixed")]
+[EnableRateLimiting("SensitivePolicy")]
 public class UsersController(IUserService userService) : ControllerBase
 {
   private readonly IUserService _userService = userService;
@@ -23,7 +23,7 @@ public class UsersController(IUserService userService) : ControllerBase
     if (email is not null)
     {
       var user = await _userService.GetByEmailAsync(email);
-      return Ok(user);
+      return user is null ? NotFound() : Ok(user);
     }
 
     var users = await _userService.GetAllAsync();
