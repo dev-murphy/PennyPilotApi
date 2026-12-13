@@ -33,7 +33,8 @@ public class AppDbContext(
     modelBuilder.Entity<User>()
       .HasMany(u => u.Categories)
       .WithOne(c => c.User)
-      .HasForeignKey(c => c.UserId);
+      .HasForeignKey(c => c.UserId)
+      .OnDelete(DeleteBehavior.Cascade);
       
     modelBuilder.Entity<Account>()
       .HasIndex(acc => new { acc.Id, acc.UserId })
