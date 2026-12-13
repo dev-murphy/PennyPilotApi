@@ -3,8 +3,9 @@ namespace PennyPilotApi.Models;
 public class Transaction: BaseEntity
 {
   public Guid UserId { get; set; }
+  public User User { get; set; } = null!;
   public Guid? CategoryId { get; set; }
-  public TransactionType Type { get; set; }
+  public Category? Category { get; set; }
   public decimal Amount { get; set; }
   public string Currency { get; set; } = "JMD";
   public string? Description { get; set; }
