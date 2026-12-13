@@ -1,10 +1,10 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.RateLimiting;
 using Scalar.AspNetCore;
 
 using PennyPilotApi.Data;
@@ -25,13 +25,66 @@ builder.Services.AddRateLimiter(options =>
   {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    options.AddFixedWindowLimiter("fixed", limiter =>
-      {
-        limiter.PermitLimit = 10;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
-        limiter.AutoReplenishment = true;
-      });
+    options.GlobalLimiter = PartitionedRateLimiter
+      .Create<HttpContext, string>(ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+          partitionKey: ctx.Connection.RemoteIpAddress is null ? "unknown" : $"{ctx.Connection.RemoteIpAddress}:{ctx.Request.Path}",
+          factory: _ => new FixedWindowRateLimiterOptions
+          {
+            PermitLimit = 100,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+          }
+        ));
+
+    options.AddPolicy("LoginPolicy", ctx =>
+      RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+          PermitLimit = 5,
+          Window = TimeSpan.FromMinutes(1),
+          QueueLimit = 0,
+          AutoReplenishment = true
+        }
+      ));
+
+    options.AddPolicy("RegisterPolicy", ctx =>
+      RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+          PermitLimit = 3,
+          Window = TimeSpan.FromMinutes(1),
+          QueueLimit = 0,
+          AutoReplenishment = true
+        }
+      ));
+
+  options.AddPolicy("RefreshTokenPolicy", ctx =>
+    RateLimitPartition.GetFixedWindowLimiter(
+      partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+          PermitLimit = 10,
+          Window = TimeSpan.FromMinutes(1),
+          QueueLimit = 0,
+          AutoReplenishment = true
+        }
+      ));
+
+    options.AddPolicy("SensitivePolicy", ctx =>
+      RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+          PermitLimit = 20,
+          Window = TimeSpan.FromMinutes(1),
+          QueueLimit = 0,
+          AutoReplenishment = true
+        }
+      ));
   });
 
 builder.Services.AddControllers().AddJsonOptions(options =>
