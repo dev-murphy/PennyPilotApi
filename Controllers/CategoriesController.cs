@@ -1,6 +1,7 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 using PennyPilotApi.DTOs.Category;
 using PennyPilotApi.Interfaces;
@@ -10,6 +11,7 @@ namespace PennyPilotApi.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("fixed")]
 public class CategoriesController(ICategoryService categoryService) : ControllerBase
 {
   private readonly ICategoryService _categoryService = categoryService;

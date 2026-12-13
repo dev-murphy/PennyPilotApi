@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Scalar.AspNetCore;
 
 using PennyPilotApi.Data;
@@ -18,6 +19,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+// --- RATE-LIMITING CONFIGURATION ---
+builder.Services.AddRateLimiter(options =>
+  {
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddFixedWindowLimiter("fixed", limiter =>
+      {
+        limiter.PermitLimit = 10;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+        limiter.AutoReplenishment = true;
+      });
+  });
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
@@ -89,6 +104,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
+app.UseRateLimiter();
 app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -112,8 +128,7 @@ using (var scope = app.Services.CreateScope())
 {
   var context = scope.ServiceProvider
     .GetRequiredService<AppDbContext>();
-
   await CurrencySeeder.SeedAsync(context);
 }
 
-  app.Run();
+app.Run();

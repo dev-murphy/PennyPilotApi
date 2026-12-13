@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.DTOs.Auth;
@@ -9,6 +10,7 @@ namespace PennyPilotApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("fixed")]
 public class AuthController(IAuthService authService) : ControllerBase
 {
   private readonly IAuthService _authService = authService;

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 using PennyPilotApi.DTOs.User;
 using PennyPilotApi.Interfaces;
@@ -10,6 +11,7 @@ namespace PennyPilotApi.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("fixed")]
 public class UsersController(IUserService userService) : ControllerBase
 {
   private readonly IUserService _userService = userService;

@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
 using PennyPilotApi.DTOs.Account;
 using PennyPilotApi.Interfaces;
 
@@ -9,6 +11,7 @@ namespace PennyPilotApi.Controllers;
 [Authorize]
 [ApiController]
 [Route("api/[controller]")]
+[EnableRateLimiting("fixed")]
 public class AccountsController(IAccountService accountService) : ControllerBase
 {
   private readonly IAccountService _accountService = accountService;
