@@ -15,8 +15,9 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
     var statusCode = exception switch
     {
       UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-      DuplicateUserException => StatusCodes.Status409Conflict,
+      DuplicateUserException => StatusCodes.Status409Conflict, 
       KeyNotFoundException => StatusCodes.Status404NotFound,
+      InvalidCurrencyException => StatusCodes.Status400BadRequest,
       _ => StatusCodes.Status500InternalServerError
     };
 

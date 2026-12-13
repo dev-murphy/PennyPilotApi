@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PennyPilotApi.Data;
 using PennyPilotApi.DTOs.Account;
+using PennyPilotApi.Exceptions;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.Models;
 
@@ -31,11 +32,16 @@ public class AccountService(AppDbContext context): IAccountService
 
   public async Task<AccountResponseDto> CreateAsync(CreateAccountDto dto, Guid userId)
   {
+    var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode) 
+      ?? throw new InvalidCurrencyException(
+        $"Currency {dto.CurrencyCode} was not found."
+      );
+    
     var newAccount = new Account
     {
       Name = dto.Name,
       AccountType = dto.AccountType,
-      Currency = dto.Currency,
+      CurrencyCode = dto.CurrencyCode,
       Balance = dto.Balance,
       UserId = userId,
     };
@@ -48,11 +54,16 @@ public class AccountService(AppDbContext context): IAccountService
   public async Task<AccountResponseDto?> UpdateAsync(Guid id, Guid userId, UpdateAccountDto dto)
   {
     var account = await _context.Accounts.FirstOrDefaultAsync(acc => acc.Id == id && acc.UserId == userId);
+    var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode) 
+      ?? throw new InvalidCurrencyException(
+        $"Currency {dto.CurrencyCode} was not found."
+      );;
+
     if (account is null) return null;
 
     account.Name = dto.Name;
     account.AccountType = dto.AccountType;
-    account.Currency = dto.Currency;
+    account.CurrencyCode = dto.CurrencyCode;
     account.UpdatedAt = DateTime.UtcNow;
 
     await _context.SaveChangesAsync();
@@ -76,7 +87,7 @@ public class AccountService(AppDbContext context): IAccountService
       Id = account.Id,
       Name = account.Name,
       AccountType = account.AccountType,
-      Currency = account.Currency,
+      Currency = account.CurrencyCode,
       Balance = account.Balance,
       UserId = account.UserId
     };
