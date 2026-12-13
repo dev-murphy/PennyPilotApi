@@ -117,18 +117,6 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
   options.UseNpgsql(connectionString);
-  options.UseSeeding((context, _) =>
-    {
-      CurrencySeeder.Seed(
-        (AppDbContext)context
-      );
-    });
-
-  options.UseAsyncSeeding(async (context, _, cancellationToken) =>
-    {
-      await CurrencySeeder.SeedAsync((AppDbContext)context, cancellationToken);
-    }
-  );
 });
 
 // --- JWT TOKEN CONFIGURATION ---
