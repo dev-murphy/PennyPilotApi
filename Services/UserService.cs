@@ -64,10 +64,9 @@ public class UserService(
     return newUser;
   }
 
-  public async Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto)
+  public async Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto, Guid userId)
   {
-    var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
-    var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
+    var user = await _context.Users.FindAsync(userId);
     if (user is null) return null;
 
     user.FirstName = dto.FirstName;
@@ -78,9 +77,15 @@ public class UserService(
     return MapToResponse(user);
   }
 
-  public async Task<bool> DeleteAsync(Guid id)
+  public async Task<bool> DeleteAsync(Guid userId, Guid currentUserId)
   {
-    var user = await _context.Users.FindAsync(id);
+    if (userId == currentUserId)
+    {
+      throw new InvalidOperationException(
+        "You cannot delete your own user."
+      );
+    }
+    var user = await _context.Users.FindAsync(userId);
     if (user is null) return false;
 
     _context.Users.Remove(user);

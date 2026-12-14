@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 using PennyPilotApi.DTOs.User;
 using PennyPilotApi.Interfaces;
-using System.Security.Claims;
+using PennyPilotApi.Extensions;
 
 namespace PennyPilotApi.Controllers;
 
@@ -30,19 +30,28 @@ public class UsersController(IUserService userService) : ControllerBase
     return Ok(users);
   }
 
+  [HttpGet("{id:guid}")]
+  [Authorize(Roles = "Admin")]
+  public async Task<IActionResult> GetUserById([FromRoute] Guid id)
+  {
+    var user = await _userService.GetByIdAsync(id);
+    return user is null ? NotFound() : Ok(new UserResponseDto
+    {
+      Id = user.Id,
+      FirstName = user.FirstName,
+      LastName = user.LastName,
+      Email = user.Email,
+      Role = user.Role,
+    });
+  }
+
   [HttpGet("me")]
   public async Task<IActionResult> GetCurrentUser()
   {
-    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value ??
-      throw new UnauthorizedAccessException(
-        "Unauthorized access to user information"
-      );
+    var userId = User.GetUserId();
+    var user = await _userService.GetByIdAsync(userId);
 
-    if (Guid.TryParse(userId, out Guid id))
-    {
-      var user = await _userService.GetByIdAsync(id);
-      
-      return user is null ? NotFound() : 
+    return user is null ? NotFound() :
       Ok(new UserResponseDto
       {
         Id = user.Id,
@@ -51,20 +60,21 @@ public class UsersController(IUserService userService) : ControllerBase
         Email = user.Email,
         Role = user.Role
       });
-    }
-    else
-    {
-      throw new InvalidOperationException(
-        "Invalid user information."
-      );
-    }
   }
 
-  [HttpPut]
-  [Authorize(Roles = "Admin")]
-  public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto dto)
+  [HttpPut("me")]
+  public async Task<IActionResult> UpdateCurrentUser([FromBody] UpdateUserDto dto)
   {
-    var user = await _userService.UpdateAsync(dto);
+    var userId = User.GetUserId();
+    var updatedUser = await _userService.UpdateAsync(dto, userId);
+    return updatedUser is null ? NotFound() : Ok(updatedUser);
+  }
+
+  [HttpPut("{id:guid}")]
+  [Authorize(Roles = "Admin")]
+  public async Task<IActionResult> UpdateUser([FromBody] UpdateUserDto dto, [FromRoute] Guid id)
+  {
+    var user = await _userService.UpdateAsync(dto, id);
     return user is null ? NotFound() : Ok(user);
   }
 
@@ -72,7 +82,8 @@ public class UsersController(IUserService userService) : ControllerBase
   [Authorize(Roles = "Admin")]
   public async Task<IActionResult> DeleteUser([FromRoute] Guid id)
   {
-    var isDeleted = await _userService.DeleteAsync(id);
+    var userId = User.GetUserId();
+    var isDeleted = await _userService.DeleteAsync(id, userId);
     return !isDeleted ? NotFound() : NoContent();
   }
 }

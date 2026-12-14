@@ -9,7 +9,7 @@ public interface IUserService
   Task<User?> GetByIdAsync(Guid id);
   Task<UserResponseDto?> GetByEmailAsync(string email);
   Task<User> CreateAsync(CreateUserDto dto);
-  Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto);
-  Task<bool> DeleteAsync(Guid id);
+  Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto, Guid userId);
+  Task<bool> DeleteAsync(Guid userId, Guid currentUserId);
   Task UpdatePasswordHashAsync(User user);
 }

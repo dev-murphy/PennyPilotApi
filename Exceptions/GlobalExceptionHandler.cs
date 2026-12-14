@@ -14,6 +14,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
 
     var statusCode = exception switch
     {
+      InvalidOperationException => StatusCodes.Status400BadRequest,
       UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
       DuplicateUserException => StatusCodes.Status409Conflict, 
       KeyNotFoundException => StatusCodes.Status404NotFound,
@@ -23,6 +24,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
 
     var title = statusCode switch
     {
+      400 => "Bad Request",
       401 => "Unauthorized",
       409 => "Conflict",
       404 => "Resource not found",
