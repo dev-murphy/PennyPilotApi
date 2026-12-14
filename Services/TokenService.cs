@@ -5,17 +5,18 @@ using System.Security.Claims;
 using System.Text;
 
 using PennyPilotApi.Interfaces;
+using PennyPilotApi.Enums;
 
 namespace PennyPilotApi.Services;
 
 public class TokenService(IConfiguration configuration) : ITokenService
 {
-  public string CreateToken(string userId, string role, DateTime expiryTime)
+  public string CreateToken(string userId, UserRole role, DateTime expiryTime)
   {
     var claims = new[]
     {
       new Claim(ClaimTypes.NameIdentifier, userId),
-      new Claim(ClaimTypes.Role, role)
+      new Claim(ClaimTypes.Role, role.ToString())
     };
 
     var key = new SymmetricSecurityKey(

@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213174532_AddRefreshTokenFamily";
+    public override string LastMigrationId => "20261214001659_ChangeRoleFromStringToUserRole";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -292,9 +292,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
-                b.Property<string>("Role")
-                    .IsRequired()
-                    .HasColumnType("text");
+                b.Property<int>("Role")
+                    .HasColumnType("integer");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
