@@ -8,6 +8,8 @@ public class Transaction: BaseEntity
   public Category? Category { get; set; }
   public Guid AccountId { get; set; }
   public Account Account { get; set; } = null!;
+  public Guid? TransferAccountId { get; set; }
+  public Account? TransferAccount { get; set; }
   public decimal Amount { get; set; }
   public string CurrencyCode { get; set; } = "JMD";
   public Currency Currency { get; set; } = null!;

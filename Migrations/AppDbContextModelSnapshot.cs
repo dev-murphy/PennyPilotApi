@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214001659_ChangeRoleFromStringToUserRole";
+    public override string LastMigrationId => "20261214121015_AddTransferAccountToTransactionTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -248,6 +248,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("TransactionDate")
                     .HasColumnType("date");
 
+                b.Property<Guid?>("TransferAccountId")
+                    .HasColumnType("uuid");
+
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -259,6 +262,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CategoryId");
 
                 b.HasIndex("CurrencyCode");
+
+                b.HasIndex("TransferAccountId");
 
                 b.HasIndex("UserId");
 
@@ -385,6 +390,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
+                b.HasOne("PennyPilotApi.Models.Account", "TransferAccount")
+                    .WithMany()
+                    .HasForeignKey("TransferAccountId");
+
                 b.HasOne("PennyPilotApi.Models.User", "User")
                     .WithMany()
                     .HasForeignKey("UserId")
@@ -396,6 +405,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Category");
 
                 b.Navigation("Currency");
+
+                b.Navigation("TransferAccount");
 
                 b.Navigation("User");
             });
