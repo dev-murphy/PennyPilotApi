@@ -13,6 +13,7 @@ using PennyPilotApi.Services;
 using PennyPilotApi.Models;
 using PennyPilotApi.Data.Seeders;
 using PennyPilotApi.Exceptions;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -138,7 +139,8 @@ builder.Services
         ValidAudience = builder.Configuration["Jwt:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(
           Encoding.UTF8.GetBytes(jwtKey)
-        )
+        ),
+        RoleClaimType = ClaimTypes.Role,
       };
     });
 
@@ -149,9 +151,9 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
-app.UseAuthorization();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
