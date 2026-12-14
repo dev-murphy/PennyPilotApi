@@ -42,6 +42,10 @@ Please use the following commands to set those secrets for your local developmen
 dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection_string>"
 dotnet user-secrets set "Jwt:Key" "<random_64_byte_string>
+
+# Admin Creds
+dotnet user-secrets set "SeedAdmin:Email" "<admin_email>"
+dotnet user-secrets set "SeedAdmin:Password" "<admin_password>"
 ```
 
 ### Database Migrations & Seeding

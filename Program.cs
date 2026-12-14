@@ -106,6 +106,7 @@ builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
+builder.Services.AddScoped<AdminUserSeeder>();
 
 // --- DATABASE CONFIGURATION ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -175,6 +176,10 @@ using (var scope = app.Services.CreateScope())
   var context = scope.ServiceProvider
     .GetRequiredService<AppDbContext>();
   await CurrencySeeder.SeedAsync(context);
+
+  var adminSeeder = scope.ServiceProvider
+    .GetRequiredService<AdminUserSeeder>();
+  await adminSeeder.SeedAsync();
 }
 
 app.Run();
