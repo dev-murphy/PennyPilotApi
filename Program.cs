@@ -13,6 +13,7 @@ using PennyPilotApi.Services;
 using PennyPilotApi.Models;
 using PennyPilotApi.Data.Seeders;
 using PennyPilotApi.Exceptions;
+using PennyPilotApi.Extensions;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -122,7 +123,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-  options.UseNpgsql(connectionString);
+  options.UseNpgsql(connectionString.ToNpgsqlConnectionString());
 });
 
 // --- JWT TOKEN CONFIGURATION ---
