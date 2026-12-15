@@ -23,17 +23,20 @@ public class UserService(
     return users;
   }
 
-  public async Task<UserResponseDto?> GetByEmailAsync(string email)
+  public async Task<User?> GetByEmailAsync(string email)
   {
     var normalized = email.Trim().ToLowerInvariant();
-    var user = await _context.Users.FirstOrDefaultAsync(u =>  u.Email == normalized);
-    return user is null ? null : MapToResponse(user);
+    var user = await _context.Users
+      .FirstOrDefaultAsync(u => u.Email == normalized);
+   
+    return user is null ? null : user;
   }
 
-  public async Task<User?> GetByIdAsync(Guid id)
+  public async Task<User> GetByIdAsync(Guid id)
   {
-    var user = await _context.Users.FindAsync(id);
-    return user is null ? null : user;
+    var user = await _context.Users.FindAsync(id) ??
+      throw new NotFoundException("User not found");
+    return user;
   }
 
   public async Task<User> CreateAsync(CreateUserDto dto)
@@ -64,10 +67,9 @@ public class UserService(
     return newUser;
   }
 
-  public async Task<UserResponseDto?> UpdateAsync(UpdateUserDto dto, Guid userId)
+  public async Task<UserResponseDto> UpdateAsync(UpdateUserDto dto, Guid userId)
   {
-    var user = await _context.Users.FindAsync(userId);
-    if (user is null) return null;
+    var user = await _context.Users.FindAsync(userId) ?? throw new NotFoundException("User not found.");
 
     user.FirstName = dto.FirstName;
     user.LastName = dto.LastName;
@@ -77,7 +79,7 @@ public class UserService(
     return MapToResponse(user);
   }
 
-  public async Task<bool> DeleteAsync(Guid userId, Guid currentUserId)
+  public async Task DeleteAsync(Guid userId, Guid currentUserId)
   {
     if (userId == currentUserId)
     {
@@ -85,12 +87,11 @@ public class UserService(
         "You cannot delete your own user."
       );
     }
-    var user = await _context.Users.FindAsync(userId);
-    if (user is null) return false;
+    var user = await _context.Users.FindAsync(userId) ??
+      throw new NotFoundException("User not found");
 
     _context.Users.Remove(user);
     await _context.SaveChangesAsync();
-    return true;
   }
 
   public async Task UpdatePasswordHashAsync(User user)
@@ -99,7 +100,7 @@ public class UserService(
     await _context.SaveChangesAsync();
   }
 
-  private static UserResponseDto MapToResponse(User user)
+  public static UserResponseDto MapToResponse(User user)
   {
     return new UserResponseDto
     {

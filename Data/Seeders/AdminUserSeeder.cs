@@ -17,7 +17,7 @@ public class AdminUserSeeder(
 
   public async Task SeedAsync()
   {
-    var email = _configuration["SeedAdmin:Email"];
+    var email = _configuration["SeedAdmin:Email"]?.Trim().ToLowerInvariant();
     var password = _configuration["SeedAdmin:Password"];
 
     if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
@@ -27,7 +27,7 @@ public class AdminUserSeeder(
       );
     }
 
-    var adminExists = await _context.Users.AnyAsync(u => u.Email == email);
+    var adminExists = await _context.Users.AnyAsync(u => u.Email.Equals(email));
     if (adminExists) return;
 
     var admin = new User

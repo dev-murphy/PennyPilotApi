@@ -21,45 +21,31 @@ public class AuthService(
 
   public async Task<AuthResponseDto> RegisterAsync(CreateUserDto dto)
   {
-    var result = await _userService.CreateAsync(dto);
-    var user = await _userService.GetByIdAsync(result.Id) ?? throw new InvalidOperationException(
-      "User could not be retreived after registration"
-    );
-
+    var user = await _userService.CreateAsync(dto);
     var expiryToken = DateTime.UtcNow.AddMinutes(20);
 
     var token = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryToken);
     var refreshToken = _tokenService.GenerateRefreshToken();
-
-
+    
     await _refreshTokenService.CreateAsync(user.Id, refreshToken);
-
     return new AuthResponseDto
     {
       AccessToken = token,
       TokenType = "Bearer",
       RefreshToken = refreshToken,
       ExpiresAt = expiryToken,
-      User = new UserResponseDto
-      {
-        Id = result.Id,
-        FirstName = result.FirstName,
-        LastName = result.LastName,
-        Email = result.Email,
-        Role = result.Role
-      }
+      User = UserService.MapToResponse(user)
     };
   }
 
   public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
   {
-    var response = await _userService.GetByEmailAsync(dto.Email) ?? throw new UnauthorizedAccessException(
-      "Invalid email or password."
-    );
+    var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+    var user = await _userService.GetByEmailAsync(normalizedEmail) ??
+      throw new UnauthorizedAccessException(
+        "Invalid email or password."
+      );
 
-    var user = await _userService.GetByIdAsync(response.Id) ?? throw new UnauthorizedAccessException(
-      "User not found"
-    );
 
     var result = _passwordHasher.VerifyHashedPassword(
       user,
@@ -96,14 +82,7 @@ public class AuthService(
       RefreshToken = refreshToken,
       TokenType = "Bearer",
       ExpiresAt = expiryTime,
-      User = new UserResponseDto
-      {
-        Id = user.Id,
-        FirstName = user.FirstName,
-        LastName = user.LastName,
-        Email = user.Email,
-        Role = user.Role
-      }
+      User = UserService.MapToResponse(user)
     };
   }
 
@@ -117,10 +96,11 @@ public class AuthService(
     {
       AccessToken = newAccessToken,
       RefreshToken = newRefreshToken,
-      ExpiresAt = expiryTime
+      ExpiresAt = expiryTime,
+      TokenType = "Bearer",
+      User = UserService.MapToResponse(user)
     };
   }
-
 
   public async Task LogoutAsync(string token, Guid userId)
   {
