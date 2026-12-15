@@ -7,6 +7,13 @@ app = 'pennypilotapi'
 primary_region = 'iad'
 
 [build]
+
+[deploy]
+  # Apply EF Core migrations before new machines start. The bundle builds the
+  # DbContext through Program.cs, so it reads ConnectionStrings__DefaultConnection
+  # (URI or key/value) from the app's secrets.
+  release_command = "./efbundle"
+
 [http_service]
   internal_port = 8080
   force_https = true
