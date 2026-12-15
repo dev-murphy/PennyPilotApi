@@ -53,7 +53,7 @@ public class AccountService(AppDbContext context): IAccountService
   public async Task<AccountResponseDto> CreateAsync(CreateAccountDto dto, Guid userId)
   {
     var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode) 
-      ?? throw new UnprocessableEntityException(
+      ?? throw new NotFoundException(
         $"Currency {dto.CurrencyCode} was not found."
       );
     
@@ -76,11 +76,17 @@ public class AccountService(AppDbContext context): IAccountService
     var account = await _context.Accounts.FirstOrDefaultAsync(acc => acc.Id == id && acc.UserId == userId);
     if (account is null) return null;
 
+    var transactionExists = await _context.Transactions.AnyAsync(tx => tx.AccountId == account.Id);
+    if (transactionExists && dto.CurrencyCode != account.CurrencyCode)
+    {
+      throw new UnprocessableEntityException("Cannot change account's currency when it has transactions");
+    }
+    
     var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode)
-      ?? throw new UnprocessableEntityException(
+      ?? throw new NotFoundException(
         $"Currency {dto.CurrencyCode} was not found."
       );
-      
+  
     account.Name = dto.Name;
     account.AccountType = dto.AccountType;
     account.CurrencyCode = dto.CurrencyCode;
@@ -95,6 +101,15 @@ public class AccountService(AppDbContext context): IAccountService
     var account = await _context.Accounts.FirstOrDefaultAsync(acc => acc.Id == id && acc.UserId == userId);
     if (account is null) return false;
 
+    var transfersExists = await _context.Transfers.AnyAsync(t => t.SourceAccountId == account.Id || t.DestinationAccountId == account.Id);
+    var transactionExists = await _context.Transactions.AnyAsync(tx => tx.AccountId == account.Id);
+    if (transfersExists || transactionExists)
+    {
+      throw new UnprocessableEntityException(
+        "Transactions / Transfers must be deleted before deleting account"
+      );
+    }
+    
     _context.Accounts.Remove(account);
     await _context.SaveChangesAsync();
     return true;
