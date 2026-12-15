@@ -10,5 +10,5 @@ public class CreateCategoryDto
   public string Name { get; set; } = "";
 
   [Required]
-  public TransactionType Type { get; set; }
+  public CategoryType Type { get; set; }
 }

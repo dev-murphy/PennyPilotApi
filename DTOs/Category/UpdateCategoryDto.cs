@@ -5,7 +5,7 @@ namespace PennyPilotApi.DTOs.Category;
 
 public class UpdateCategoryDto
 {
-  [StringLength(100, MinimumLength = 4)]
+  [StringLength(100, MinimumLength = 3)]
   public string Name { get; set; } = "";
-  public TransactionType Type { get; set; }
+  public CategoryType Type { get; set; }
 }

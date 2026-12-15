@@ -3,6 +3,7 @@ using PennyPilotApi.Interfaces;
 using PennyPilotApi.Models;
 using PennyPilotApi.Data;
 using PennyPilotApi.DTOs.Category;
+using PennyPilotApi.Exceptions;
 
 namespace PennyPilotApi.Services;
 
@@ -46,10 +47,16 @@ public class CategoryService(AppDbContext context): ICategoryService
     var category = await _context.Categories.FirstOrDefaultAsync(ct => ct.Id == id && ct.UserId == userId);
     if (category is null) return null;
 
+    var isCategoryUsed = await _context.Transactions.AnyAsync(t => t.CategoryId == id);
+    if (isCategoryUsed && category.Type != dto.Type)
+    {
+      throw new UnprocessableEntityException("Category type can't be changed when it is in use");
+    }
+
     category.Name = dto.Name;
     category.Type = dto.Type;
     category.UpdatedAt = DateTime.UtcNow;
-
+    
     await _context.SaveChangesAsync();
     return MapToResponse(category);
   }
