@@ -9,8 +9,8 @@ using PennyPilotApi.DTOs.Transaction;
 namespace PennyPilotApi.Services;
 
 public class TransactionService(
-  AppDbContext context)
-: ITransactionService
+  AppDbContext context
+) : ITransactionService
 {
   private readonly AppDbContext _context = context;
 
@@ -31,6 +31,14 @@ public class TransactionService(
     {
       throw new UnprocessableEntityException("Category must be set if transaction type is Income or Expense");
     }
+    else if (dto.TransactionType == TransactionType.Transfer)
+    {
+      throw new UnprocessableEntityException("Transfers must be created using the transfers endpoint.");
+    }
+    else if (dto.Amount <= 0)
+    {
+      throw new UnprocessableEntityException("Transaction amount must be greater than zero.");
+    }
 
     var category = await _context.Categories.FirstOrDefaultAsync(
       ct => ct.Id == categoryId && (ct.UserId == userId || ct.UserId == null)
@@ -43,7 +51,6 @@ public class TransactionService(
       TransactionType.Income => category?.Type == CategoryType.Income,
       TransactionType.Expense => category?.Type == CategoryType.Expense,
       TransactionType.BalanceCorrection => true,
-      TransactionType.Transfer => true,
       _ => false
     };
 
@@ -59,13 +66,6 @@ public class TransactionService(
       throw new UnprocessableEntityException("Balance correction direction must be set when doing balance correction");
     }
 
-    // Check if transaction type is Transfer
-    // and ensure TransferDirection is set
-    if (dto.TransactionType == TransactionType.Transfer && dto.TransferDirection == null)
-    {
-      throw new UnprocessableEntityException("Transfer direction must be set when doing a transfer");
-    }
-
     var newTransaction = new Transaction
     {
       Amount = dto.Amount,
@@ -73,14 +73,12 @@ public class TransactionService(
       TransactionDate = dto.TransactionDate,
       TransactionType = dto.TransactionType,
       BalanceCorrectionType = dto.BalanceCorrectionType,
-      TransferDirection = dto.TransferDirection,
       CategoryId = category?.Id,
       UserId = userId,
-      AccountId = accountId
+      AccountId = accountId,
     };
 
     _context.Transactions.Add(newTransaction);
-
     await _context.SaveChangesAsync();
     return MapToResponse(newTransaction);
   }
@@ -126,6 +124,14 @@ public class TransactionService(
     {
       throw new UnprocessableEntityException("Category is required when transaction type is Income or Expense");
     }
+    else if (dto.TransactionType == TransactionType.Transfer)
+    {
+      throw new UnprocessableEntityException("Transfers must be updated using the transfers endpoint.");
+    }
+    else if (dto.Amount <= 0)
+    {
+      throw new UnprocessableEntityException("Transaction amount must be greater than zero");
+    }
 
     var category = await _context.Categories.FirstOrDefaultAsync(
       ct => ct.Id == dto.CategoryId && (ct.UserId == userId || ct.UserId == null)
@@ -138,7 +144,6 @@ public class TransactionService(
       TransactionType.Income => category?.Type == CategoryType.Income,
       TransactionType.Expense => category?.Type == CategoryType.Expense,
       TransactionType.BalanceCorrection => true,
-      TransactionType.Transfer => true,
       _ => false
     };
 
@@ -154,24 +159,22 @@ public class TransactionService(
       throw new UnprocessableEntityException("Balance correction direction must be set when doing balance correction");
     }
 
-    // Check if transaction type is Transfer
-    // and ensure TransferDirection is set
-    if (dto.TransactionType == TransactionType.Transfer && dto.TransferDirection == null)
-    {
-      throw new UnprocessableEntityException("Transfer direction must be set when doing a transfer");
-    }
-    
     var transaction = await _context.Transactions
       .FirstOrDefaultAsync(t => t.Id == transactionId && t.UserId == userId)
         ?? throw new NotFoundException("Transaction not found");
+
+    if(transaction.TransferId != null)
+    {
+      throw new UnprocessableEntityException("Transfers must be updated using the transfers endpoint.");
+    }
    
     transaction.Amount = dto.Amount;
     transaction.Description = dto.Description;
     transaction.TransactionDate = dto.TransactionDate;
     transaction.TransactionType = dto.TransactionType;
     transaction.BalanceCorrectionType = dto.BalanceCorrectionType;
-    transaction.TransferDirection = dto.TransferDirection;
     transaction.CategoryId = category?.Id;
+    transaction.UpdatedAt = DateTime.UtcNow;
 
     await _context.SaveChangesAsync();
   }
@@ -182,11 +185,16 @@ public class TransactionService(
       .FirstOrDefaultAsync(t => t.Id == transactionId && t.UserId == userId)
         ?? throw new NotFoundException("Transaction not found");
 
+    if(transaction.TransferId != null)
+    {
+      throw new UnprocessableEntityException("Transfers must be deleted using the transfers endpoint.");
+    }
+
     _context.Transactions.Remove(transaction);
     await _context.SaveChangesAsync();
   }
 
-  private static TransactionResponseDto MapToResponse(Transaction t)
+  public static TransactionResponseDto MapToResponse(Transaction t)
   {
     return new TransactionResponseDto
     {
@@ -200,7 +208,6 @@ public class TransactionService(
       AccountId = t.AccountId,
       CategoryId = t.CategoryId,
       Description = t.Description,
-      TransferAccountId = t.TransferAccountId
     };
   }
 }

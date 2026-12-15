@@ -35,6 +35,7 @@ public class TransactionsController(
   [HttpPost]
   public async Task<IActionResult> CreateTransaction([FromBody] CreateTransactionRequestDto dto)
   {
+    TransactionResponseDto newTransaction;
     var userId = User.GetUserId();
     var transactionData = new CreateTransactionDto
     {
@@ -42,11 +43,10 @@ public class TransactionsController(
       Description = dto.Description,
       TransactionDate = dto.TransactionDate,
       TransactionType = dto.TransactionType,
-      TransferDirection = dto.TransferDirection,
       BalanceCorrectionType = dto.BalanceCorrectionType
     };
     
-    var newTransaction = await _transactionService.CreateAsync(
+    newTransaction = await _transactionService.CreateAsync(
       transactionData,
       userId,
       dto.AccountId,

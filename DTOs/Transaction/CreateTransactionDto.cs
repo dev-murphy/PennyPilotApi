@@ -15,6 +15,5 @@ public class CreateTransactionDto
   public DateOnly TransactionDate { get; set; }
 
   public BalanceCorrectionType? BalanceCorrectionType { get; set; }
-  public TransferDirection? TransferDirection { get; set; }
   public string? Description { get; set; }
 }
