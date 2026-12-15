@@ -16,9 +16,10 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
     {
       InvalidOperationException => StatusCodes.Status400BadRequest,
       UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
-      DuplicateUserException => StatusCodes.Status409Conflict, 
+      DuplicateUserException => StatusCodes.Status409Conflict,
+      NotFoundException => StatusCodes.Status404NotFound,
+      UnprocessableEntityException => StatusCodes.Status422UnprocessableEntity,
       KeyNotFoundException => StatusCodes.Status404NotFound,
-      InvalidCurrencyException => StatusCodes.Status400BadRequest,
       _ => StatusCodes.Status500InternalServerError
     };
 
@@ -28,6 +29,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
       401 => "Unauthorized",
       409 => "Conflict",
       404 => "Resource not found",
+      422 => "Unprocessable Entity",
       _ => "Unexpected error occurred"
     };
 
@@ -36,7 +38,8 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger): IEx
       new ProblemDetails
       {
         Status = statusCode,
-        Title = title
+        Title = title,
+        Detail = exception.Message
       },
       cancellationToken
     );
