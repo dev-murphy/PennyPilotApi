@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 using PennyPilotApi.DTOs.Category;
 using PennyPilotApi.Interfaces;
+using PennyPilotApi.Extensions;
 
 namespace PennyPilotApi.Controllers;
 
@@ -19,7 +20,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpGet]
   public async Task<IActionResult> GetAllCategories()
   {
-    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var userId = User.GetUserId();
     var categories = await _categoryService.GetAllAsync(userId);
     return Ok(categories);
   }
@@ -27,7 +28,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpGet("{categoryId:guid}")]
   public async Task<IActionResult> GetCategoryById([FromRoute] Guid categoryId)
   {
-    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var userId = User.GetUserId();
     var category = await _categoryService.GetByIdAsync(categoryId, userId);
     return category is null ? NotFound() : Ok(category);
   }
@@ -35,7 +36,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpPost]
   public async Task<IActionResult> CreateCategory([FromBody] CreateCategoryDto dto)
   {
-    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var userId = User.GetUserId();
     var newCategory = await _categoryService.CreateAsync(dto, userId);
     return Ok(newCategory);
   }
@@ -43,7 +44,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpPut("{categoryId:guid}")]
   public async Task<IActionResult> UpdateCategory([FromRoute] Guid categoryId, [FromBody] UpdateCategoryDto dto)
   {
-    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var userId = User.GetUserId();
     var updatedCategory = await _categoryService.UpdateAsync(dto, categoryId, userId);
     return updatedCategory is null ? NotFound() : Ok(updatedCategory);
   }
@@ -51,7 +52,7 @@ public class CategoriesController(ICategoryService categoryService) : Controller
   [HttpDelete("{categoryId:guid}")]
   public async Task<IActionResult> DeleteCategory([FromRoute] Guid categoryId)
   {
-    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+    var userId = User.GetUserId();
     var isDeleted = await _categoryService.DeleteAsync(categoryId, userId);
     return isDeleted ? NoContent() : NotFound();
   }

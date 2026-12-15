@@ -6,6 +6,7 @@ using PennyPilotApi.Interfaces;
 using PennyPilotApi.DTOs.Auth;
 using PennyPilotApi.DTOs.User;
 using System.Security.Claims;
+using PennyPilotApi.Extensions;
 
 namespace PennyPilotApi.Controllers;
 
@@ -35,7 +36,7 @@ public class AuthController(IAuthService authService) : ControllerBase
   [HttpPost("logout")]
   public async Task<IActionResult> Logout(RefreshTokenRequest request)
   {
-    var userId = Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value!);
+    var userId = User.GetUserId();
     await _authService.LogoutAsync(request.RefreshToken, userId);
     return NoContent();
   }
