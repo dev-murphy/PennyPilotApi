@@ -13,6 +13,7 @@ public class AppDbContext(
   public DbSet<ExchangeRate> ExchangeRate => Set<ExchangeRate>();
   public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
   public DbSet<Transaction> Transactions => Set<Transaction>();
+  public DbSet<Transfer> Transfers => Set<Transfer>();
   public DbSet<User> Users => Set<User>();
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -73,5 +74,25 @@ public class AppDbContext(
     // Refresh Tokens FamilyId Index
     modelBuilder.Entity<RefreshToken>()
       .HasIndex(token => token.FamilyId);
+
+    // Transfer -> Source Account
+    modelBuilder.Entity<Transfer>()
+      .HasOne(t => t.SourceAccount)
+      .WithMany()
+      .HasForeignKey(t => t.SourceAccountId)
+      .OnDelete(DeleteBehavior.Restrict);
+
+    // Transfer -> Destination Account
+    modelBuilder.Entity<Transfer>()
+      .HasOne(t => t.DestinationAccount)
+      .WithMany()
+      .HasForeignKey(t => t.DestinationAccountId)
+      .OnDelete(DeleteBehavior.Restrict);
+
+    // Transfers -> Transactions
+    modelBuilder.Entity<Transfer>()
+      .HasMany(t => t.Transactions)
+      .WithOne(tx => tx.Transfer)
+      .HasForeignKey(tx => tx.TransferId); 
   }
 }

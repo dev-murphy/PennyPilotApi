@@ -11,9 +11,6 @@ public class Transaction: BaseEntity
   public Guid AccountId { get; set; }
   public Account Account { get; set; } = null!;
 
-  public Guid? TransferAccountId { get; set; }
-  public Account? TransferAccount { get; set; }
-
   public TransactionType TransactionType { get; set; }
   public BalanceCorrectionType? BalanceCorrectionType { get; set; }
   public TransferDirection? TransferDirection { get; set; }
@@ -21,6 +18,9 @@ public class Transaction: BaseEntity
   public decimal Amount { get; set; }
   public string? Description { get; set; }
   public DateOnly TransactionDate { get; set; }
+
+  public Guid? TransferId { get; set; }
+  public Transfer? Transfer { get; set; }
 }
 
 public enum TransactionType

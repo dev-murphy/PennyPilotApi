@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215103408_MakeTransactionCategoryNullable";
+    public override string LastMigrationId => "20261215153436_AddTransferTableAndRelations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -250,11 +250,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("TransactionType")
                     .HasColumnType("integer");
 
-                b.Property<Guid?>("TransferAccountId")
-                    .HasColumnType("uuid");
-
                 b.Property<int?>("TransferDirection")
                     .HasColumnType("integer");
+
+                b.Property<Guid?>("TransferId")
+                    .HasColumnType("uuid");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -266,13 +266,57 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CategoryId");
 
-                b.HasIndex("TransferAccountId");
+                b.HasIndex("TransferId");
 
                 b.HasIndex("UserId");
 
                 b.HasIndex("AccountId", "UserId");
 
                 b.ToTable("Transactions");
+            });
+
+        modelBuilder.Entity("PennyPilotApi.Models.Transfer", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .HasColumnType("text");
+
+                b.Property<Guid>("DestinationAccountId")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("DestinationAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<Guid>("SourceAccountId")
+                    .HasColumnType("uuid");
+
+                b.Property<decimal>("SourceAmount")
+                    .HasColumnType("numeric");
+
+                b.Property<DateOnly>("TransferDate")
+                    .HasColumnType("date");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DestinationAccountId");
+
+                b.HasIndex("SourceAccountId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Transfers");
             });
 
         modelBuilder.Entity("PennyPilotApi.Models.User", b =>
@@ -385,11 +429,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("PennyPilotApi.Models.Category", "Category")
                     .WithMany()
                     .HasForeignKey("CategoryId")
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.SetNull);
 
-                b.HasOne("PennyPilotApi.Models.Account", "TransferAccount")
-                    .WithMany()
-                    .HasForeignKey("TransferAccountId");
+                b.HasOne("PennyPilotApi.Models.Transfer", "Transfer")
+                    .WithMany("Transactions")
+                    .HasForeignKey("TransferId");
 
                 b.HasOne("PennyPilotApi.Models.User", "User")
                     .WithMany()
@@ -401,9 +445,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("Category");
 
-                b.Navigation("TransferAccount");
+                b.Navigation("Transfer");
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("PennyPilotApi.Models.Transfer", b =>
+            {
+                b.HasOne("PennyPilotApi.Models.Account", "DestinationAccount")
+                    .WithMany()
+                    .HasForeignKey("DestinationAccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("PennyPilotApi.Models.Account", "SourceAccount")
+                    .WithMany()
+                    .HasForeignKey("SourceAccountId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("PennyPilotApi.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("DestinationAccount");
+
+                b.Navigation("SourceAccount");
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("PennyPilotApi.Models.Transfer", b =>
+            {
+                b.Navigation("Transactions");
             });
 
         modelBuilder.Entity("PennyPilotApi.Models.User", b =>
