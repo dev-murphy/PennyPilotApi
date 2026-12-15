@@ -28,4 +28,5 @@ ENV ASPNETCORE_ENVIRONMENT Production
 EXPOSE 8080
 WORKDIR /app
 COPY --from=build /app .
-ENTRYPOINT [ "dotnet", "PennyPilotApi.dll" ]
+# CMD, not ENTRYPOINT: Fly's release_command replaces CMD, but would be appended to an ENTRYPOINT
+CMD [ "dotnet", "PennyPilotApi.dll" ]
