@@ -30,10 +30,30 @@ public class AccountService(AppDbContext context): IAccountService
     return account is null ? null : MapToResponse(account);
   }
 
+  public async Task<decimal> GetBalance(Guid id, Guid userId)
+  {
+    var account = await _context.Accounts.FirstOrDefaultAsync(acc => acc.Id == id && acc.UserId == userId) ?? throw new NotFoundException("Account not found");
+    var balance = await _context.Transactions
+      .Where(t => t.AccountId == id && t.UserId == userId)
+      .SumAsync(t =>
+        t.TransactionType == TransactionType.Income ? t.Amount :
+        t.TransactionType == TransactionType.Expense ? -t.Amount :
+        t.TransactionType == TransactionType.BalanceCorrection ?
+          (t.BalanceCorrectionType == BalanceCorrectionType.Increase ? t.Amount :
+            -t.Amount) :
+        t.TransactionType == TransactionType.Transfer ?
+          (t.TransferDirection == TransferDirection.Incoming ? t.Amount :
+            -t.Amount) :
+        0m
+      );
+
+    return balance + account.OriginalBalance;
+  }
+
   public async Task<AccountResponseDto> CreateAsync(CreateAccountDto dto, Guid userId)
   {
     var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode) 
-      ?? throw new InvalidCurrencyException(
+      ?? throw new UnprocessableEntityException(
         $"Currency {dto.CurrencyCode} was not found."
       );
     
@@ -42,7 +62,7 @@ public class AccountService(AppDbContext context): IAccountService
       Name = dto.Name,
       AccountType = dto.AccountType,
       CurrencyCode = dto.CurrencyCode,
-      Balance = dto.Balance,
+      OriginalBalance = dto.OriginalBalance,
       UserId = userId,
     };
 
@@ -54,13 +74,13 @@ public class AccountService(AppDbContext context): IAccountService
   public async Task<AccountResponseDto?> UpdateAsync(Guid id, Guid userId, UpdateAccountDto dto)
   {
     var account = await _context.Accounts.FirstOrDefaultAsync(acc => acc.Id == id && acc.UserId == userId);
-    var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode) 
-      ?? throw new InvalidCurrencyException(
-        $"Currency {dto.CurrencyCode} was not found."
-      );;
-
     if (account is null) return null;
 
+    var currency = await _context.Currencies.FirstOrDefaultAsync(curr => curr.Code == dto.CurrencyCode)
+      ?? throw new UnprocessableEntityException(
+        $"Currency {dto.CurrencyCode} was not found."
+      );
+      
     account.Name = dto.Name;
     account.AccountType = dto.AccountType;
     account.CurrencyCode = dto.CurrencyCode;
@@ -88,7 +108,7 @@ public class AccountService(AppDbContext context): IAccountService
       Name = account.Name,
       AccountType = account.AccountType,
       Currency = account.CurrencyCode,
-      Balance = account.Balance,
+      OriginalBalance = account.OriginalBalance,
       UserId = account.UserId
     };
   }

@@ -52,14 +52,13 @@ public class AppDbContext(
     // Transaction
     modelBuilder.Entity<Transaction>()
       .HasIndex(t => new { t.AccountId, t.UserId });
-      
-    // Transaction -> Currency
+
+    // Transaction -> Category
     modelBuilder.Entity<Transaction>()
-      .HasOne(t => t.Currency)
+      .HasOne(t => t.Category)
       .WithMany()
-      .HasPrincipalKey(c => c.Code)
-      .HasForeignKey(t => t.CurrencyCode)
-      .OnDelete(DeleteBehavior.Restrict);
+      .HasForeignKey(t => t.CategoryId)
+      .OnDelete(DeleteBehavior.SetNull);
 
     // Currency
     modelBuilder.Entity<Currency>()

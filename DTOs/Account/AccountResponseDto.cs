@@ -8,6 +8,6 @@ public class AccountResponseDto
   public string Name { get; set; } = "";
   public AccountType AccountType { get; set; }
   public string Currency { get; set; } = "";
-  public decimal Balance { get; set; }
+  public decimal OriginalBalance { get; set; }
   public Guid UserId { get; set; }
 }

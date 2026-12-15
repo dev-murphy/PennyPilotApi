@@ -14,7 +14,7 @@ public class CreateAccountDto
   public AccountType AccountType { get; set; }
 
   [Required]
-  public decimal Balance { get; set; } 
+  public decimal OriginalBalance { get; set; } 
 
   [Required]
   public string CurrencyCode { get; set; } = "JMD";

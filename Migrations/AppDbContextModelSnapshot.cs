@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214121015_AddTransferAccountToTransactionTable";
+    public override string LastMigrationId => "20261215103408_MakeTransactionCategoryNullable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -37,9 +37,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccountType")
                     .HasColumnType("integer");
 
-                b.Property<decimal>("Balance")
-                    .HasColumnType("numeric");
-
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -50,6 +47,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<decimal>("OriginalBalance")
+                    .HasColumnType("numeric");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -232,15 +232,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Amount")
                     .HasColumnType("numeric");
 
+                b.Property<int?>("BalanceCorrectionType")
+                    .HasColumnType("integer");
+
                 b.Property<Guid?>("CategoryId")
                     .HasColumnType("uuid");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
-
-                b.Property<string>("CurrencyCode")
-                    .IsRequired()
-                    .HasColumnType("text");
 
                 b.Property<string>("Description")
                     .HasColumnType("text");
@@ -248,8 +247,14 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly>("TransactionDate")
                     .HasColumnType("date");
 
+                b.Property<int>("TransactionType")
+                    .HasColumnType("integer");
+
                 b.Property<Guid?>("TransferAccountId")
                     .HasColumnType("uuid");
+
+                b.Property<int?>("TransferDirection")
+                    .HasColumnType("integer");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -260,8 +265,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("CategoryId");
-
-                b.HasIndex("CurrencyCode");
 
                 b.HasIndex("TransferAccountId");
 
@@ -381,14 +384,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasOne("PennyPilotApi.Models.Category", "Category")
                     .WithMany()
-                    .HasForeignKey("CategoryId");
-
-                b.HasOne("PennyPilotApi.Models.Currency", "Currency")
-                    .WithMany()
-                    .HasForeignKey("CurrencyCode")
-                    .HasPrincipalKey("Code")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 b.HasOne("PennyPilotApi.Models.Account", "TransferAccount")
                     .WithMany()
@@ -403,8 +400,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Account");
 
                 b.Navigation("Category");
-
-                b.Navigation("Currency");
 
                 b.Navigation("TransferAccount");
 
