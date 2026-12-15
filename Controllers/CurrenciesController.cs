@@ -16,14 +16,24 @@ public class CurrenciesController(ICurrencyService currencyService) : Controller
     [FromQuery] string? country)
   {
     Currency? currency = null;
-    if (code != null) currency = await _currencyService.GetByCodeAsync(code);
-    else if (country != null) currency = await _currencyService.GetByCountryAsync(country);
+    
+    if (code != null)
+    {
+      var normalizedCode = code.Trim().ToUpperInvariant();
+      currency = await _currencyService.GetByCodeAsync(normalizedCode);
+    }
+    else if (country != null)
+    {
+      var normalizedCountry = country.Trim().ToLowerInvariant();
+      currency = await _currencyService.GetByCountryAsync(normalizedCountry);
+    }
 
     if (code != null || country != null)
     {
       return currency is null ? NotFound() : Ok(currency);
     }
-    else {
+    else
+    {
       var currencies = await _currencyService.GetAllAsync();
       return Ok(currencies);
     }

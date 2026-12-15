@@ -17,13 +17,15 @@ public class CurrencyService(AppDbContext context): ICurrencyService
 
   public async Task<Currency?> GetByCodeAsync(string code)
   {
-    var currency = await _context.Currencies.FirstOrDefaultAsync(c => c.Code == code);
+    var currency = await _context.Currencies.FirstOrDefaultAsync(c => c.Code.Equals(code));
     return currency;
   }
 
   public async Task<Currency?> GetByCountryAsync(string country)
   {
-    var currency = await _context.Currencies.FirstOrDefaultAsync(c => c.Country.Contains(country));
+    var currency = await _context.Currencies.FirstOrDefaultAsync(
+      c => c.Country.Any(name => EF.Functions.ILike(name,country))
+    );
     return currency;
   }
 }
