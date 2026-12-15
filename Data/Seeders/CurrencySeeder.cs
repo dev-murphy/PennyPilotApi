@@ -18,15 +18,7 @@ public static class CurrencySeeder
     JsonSerializer.Deserialize<Dictionary<string, CurrencySeedDto>>(json, jsonOptions) ?? [];
 
   public static Dictionary<string, CurrencySeedDto> ReadCurrencies() => Parse(File.ReadAllText(FilePath));
-
-  public static void Seed(AppDbContext context)
-  {
-    var currencies = ReadCurrencies();
-    var existing = context.Currencies.ToDictionary(c => c.Code);
-    Upsert(context, currencies, existing);
-    context.SaveChanges();
-  }
-
+  
   public static async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken = default)
   {
     var currencies = Parse(await File.ReadAllTextAsync(FilePath, cancellationToken));
