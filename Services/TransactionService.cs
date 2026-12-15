@@ -122,7 +122,7 @@ public class TransactionService(
 
   public async Task UpdateAsync(UpdateTransactionDto dto, Guid transactionId, Guid userId)
   {
-    if (dto.TransactionType == TransactionType.Income || dto.TransactionType == TransactionType.Expense)
+    if ((dto.TransactionType == TransactionType.Income || dto.TransactionType == TransactionType.Expense) && dto.CategoryId is null)
     {
       throw new UnprocessableEntityException("Category is required when transaction type is Income or Expense");
     }
