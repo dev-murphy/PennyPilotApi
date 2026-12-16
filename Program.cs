@@ -184,4 +184,6 @@ using (var scope = app.Services.CreateScope())
   await adminSeeder.SeedAsync();
 }
 
+app.MapHealthChecks("/health");
+
 app.Run();
