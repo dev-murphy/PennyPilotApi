@@ -2,8 +2,9 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
 
@@ -162,17 +163,35 @@ builder.Services.Configure<JwtSettings>(
   builder.Configuration.GetSection("Jwt")
 );
 
+// Configure X-Forward-For header to get client's actual IP
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+  {
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+  });
+
+// Configure CORS for client apps
+const string CorsPolicy = "FrontendPolicy";
+builder.Services.AddCors(options =>
+  {
+    options.AddPolicy(CorsPolicy, policy =>
+      {
+        policy
+          .WithOrigins(
+            "http://localhost:5173",
+            "http://localhost:3000")
+          .AllowAnyHeader()
+          .AllowAnyMethod()
+          .AllowCredentials();
+      });
+  });
+
 builder.Services.AddAuthorization();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.UseExceptionHandler();
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseRateLimiter();
-app.MapControllers();
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -181,6 +200,17 @@ if (app.Environment.IsDevelopment())
   app.MapScalarApiReference();
   app.UseHttpsRedirection();
 }
+else
+{
+  app.UseExceptionHandler();
+  app.UseHsts();
+}
+
+app.UseCors(CorsPolicy);
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+app.MapControllers();
 
 app.MapGet("/", () =>
 {
