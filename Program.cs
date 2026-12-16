@@ -15,6 +15,7 @@ using PennyPilotApi.Data.Seeders;
 using PennyPilotApi.Exceptions;
 using PennyPilotApi.Extensions;
 using System.Security.Claims;
+using PennyPilotApi.DTOs.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -145,8 +146,13 @@ builder.Services
           Encoding.UTF8.GetBytes(jwtKey)
         ),
         RoleClaimType = ClaimTypes.Role,
+        ClockSkew = TimeSpan.FromMinutes(1)
       };
     });
+
+builder.Services.Configure<JwtSettings>(
+  builder.Configuration.GetSection("Jwt")
+);
 
 builder.Services.AddAuthorization();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

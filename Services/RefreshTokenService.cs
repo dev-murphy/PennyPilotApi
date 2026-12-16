@@ -1,14 +1,21 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PennyPilotApi.Data;
+using PennyPilotApi.DTOs.Auth;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.Models;
 
 namespace PennyPilotApi.Services;
 
-public class RefreshTokenService(AppDbContext context, ITokenService tokenService): IRefreshTokenService
+public class RefreshTokenService(
+  AppDbContext context,
+  ITokenService tokenService,
+  IOptions<JwtSettings> jwtSettings)
+: IRefreshTokenService
 {
   private readonly AppDbContext _context = context;
   private readonly ITokenService _tokenService = tokenService;
+  private readonly JwtSettings _jwtSettings = jwtSettings.Value;
 
   public async Task CreateAsync(Guid userId, string refreshToken)
   {
@@ -18,9 +25,9 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
     {
       UserId = userId,
       TokenHash = refreshTokenHash,
-      ExpiresAt = now.AddDays(7),
+      ExpiresAt = now.AddDays(_jwtSettings.RefreshTokenExpirationDays),
       FamilyId = Guid.NewGuid(),
-      FamilyExpiresAt = now.AddDays(30)
+      FamilyExpiresAt = now.AddDays(_jwtSettings.FamilyExpirationDays)
     };
     _context.RefreshTokens.Add(refreshEntity);
     await _context.SaveChangesAsync();
@@ -67,7 +74,7 @@ public class RefreshTokenService(AppDbContext context, ITokenService tokenServic
       TokenHash = newHash,
       FamilyId = stored.FamilyId,
       FamilyExpiresAt = stored.FamilyExpiresAt,
-      ExpiresAt = now.AddDays(7) < stored.FamilyExpiresAt ? now.AddDays(7) : stored.FamilyExpiresAt
+      ExpiresAt = now.AddDays(_jwtSettings.RefreshTokenExpirationDays) < stored.FamilyExpiresAt ? now.AddDays(_jwtSettings.RefreshTokenExpirationDays) : stored.FamilyExpiresAt
     });
 
     await _context.SaveChangesAsync();

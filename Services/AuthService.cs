@@ -4,6 +4,7 @@ using PennyPilotApi.DTOs.User;
 using PennyPilotApi.DTOs.Auth;
 using PennyPilotApi.Models;
 using PennyPilotApi.Interfaces;
+using Microsoft.Extensions.Options;
 
 namespace PennyPilotApi.Services;
 
@@ -11,18 +12,20 @@ public class AuthService(
   IUserService userService,
   IRefreshTokenService refreshTokenService,
   ITokenService tokenService,
-  IPasswordHasher<User> passwordHasher) 
+  IPasswordHasher<User> passwordHasher,
+  IOptions<JwtSettings> jwtSettngs) 
 : IAuthService
 {
   private readonly IUserService _userService = userService;
   private readonly IRefreshTokenService _refreshTokenService = refreshTokenService;
   private readonly ITokenService _tokenService = tokenService;
   private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
+  private readonly JwtSettings _jwtSettings = jwtSettngs.Value;
 
   public async Task<AuthResponseDto> RegisterAsync(CreateUserDto dto)
   {
     var user = await _userService.CreateAsync(dto);
-    var expiryToken = DateTime.UtcNow.AddMinutes(20);
+    var expiryToken = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
 
     var token = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryToken);
     var refreshToken = _tokenService.GenerateRefreshToken();
@@ -45,8 +48,7 @@ public class AuthService(
       throw new UnauthorizedAccessException(
         "Invalid email or password."
       );
-
-
+      
     var result = _passwordHasher.VerifyHashedPassword(
       user,
       user.PasswordHash,
@@ -69,11 +71,9 @@ public class AuthService(
       await _userService.UpdatePasswordHashAsync(user);
     }
 
-    var now = DateTime.UtcNow;
-    var expiryTime = DateTime.UtcNow.AddHours(1);
+    var expiryTime = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
     var token = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryTime);
     var refreshToken = _tokenService.GenerateRefreshToken();
-
     await _refreshTokenService.CreateAsync(user.Id, refreshToken);
 
     return new AuthResponseDto
@@ -89,7 +89,7 @@ public class AuthService(
   public async Task<AuthResponseDto> RefreshTokenAsync(string token)
   {
     var (user, newRefreshToken) = await _refreshTokenService.RotateAsync(token);
-    var expiryTime = DateTime.UtcNow.AddMinutes(15);
+    var expiryTime = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
     var newAccessToken = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryTime);
 
     return new AuthResponseDto
