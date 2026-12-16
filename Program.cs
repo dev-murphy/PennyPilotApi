@@ -150,6 +150,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
