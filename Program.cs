@@ -16,6 +16,7 @@ using PennyPilotApi.Exceptions;
 using PennyPilotApi.Extensions;
 using System.Security.Claims;
 using PennyPilotApi.DTOs.Auth;
+using PennyPilotApi.DTOs.Database;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -100,8 +101,10 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddProblemDetails();
 
 // Services for controllers
-builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// Register all service for controllers
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
@@ -110,7 +113,12 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<ITransferService, TransferService>();
-builder.Services.AddScoped<AdminUserSeeder>();
+
+// Database seeders 
+builder.Services.AddScoped<IDatabaseSeeder, AdminUserSeeder>();
+builder.Services.AddScoped<IDatabaseSeeder, CurrencySeeder>();
+builder.Services.AddScoped<IDatabaseSeeder, CategorySeeder>();
+builder.Services.AddScoped<DatabaseSeeder>();
 
 // --- DATABASE CONFIGURATION ---
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -182,13 +190,9 @@ app.MapGet("/", () =>
 // Run database seeder
 using (var scope = app.Services.CreateScope())
 {
-  var context = scope.ServiceProvider
-    .GetRequiredService<AppDbContext>();
-  await CurrencySeeder.SeedAsync(context);
-
-  var adminSeeder = scope.ServiceProvider
-    .GetRequiredService<AdminUserSeeder>();
-  await adminSeeder.SeedAsync();
+  var seeder = scope.ServiceProvider
+    .GetRequiredService<DatabaseSeeder>();
+  await seeder.SeedAsync();
 }
 
 app.MapHealthChecks("/health");

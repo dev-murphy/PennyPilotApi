@@ -1,34 +1,36 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PennyPilotApi.DTOs.Currency;
+using PennyPilotApi.DTOs.Database;
 using PennyPilotApi.Models;
 
 namespace PennyPilotApi.Data.Seeders;
 
-public static class CurrencySeeder
+public class CurrencySeeder(AppDbContext context): IDatabaseSeeder
 {
-  private static readonly string FilePath =
+  private readonly AppDbContext _context = context;
+  private readonly string FilePath =
     Path.Combine(
       AppContext.BaseDirectory,
       "Data/SeedData",
       "currencies.json"
     );
-  private static readonly JsonSerializerOptions jsonOptions = new() { PropertyNameCaseInsensitive = true };
-  private static Dictionary<string, CurrencySeedDto> Parse(string json) =>
+  private readonly JsonSerializerOptions jsonOptions = new() { PropertyNameCaseInsensitive = true };
+  private Dictionary<string, CurrencySeedDto> Parse(string json) =>
     JsonSerializer.Deserialize<Dictionary<string, CurrencySeedDto>>(json, jsonOptions) ?? [];
-
-  public static Dictionary<string, CurrencySeedDto> ReadCurrencies() => Parse(File.ReadAllText(FilePath));
+    
   
-  public static async Task SeedAsync(AppDbContext context, CancellationToken cancellationToken = default)
+  public Dictionary<string, CurrencySeedDto> ReadCurrencies() => Parse(File.ReadAllText(FilePath));
+  
+  public async Task SeedAsync(CancellationToken cancellationToken = default)
   {
     var currencies = Parse(await File.ReadAllTextAsync(FilePath, cancellationToken));
-    var existing = await context.Currencies.ToDictionaryAsync(c => c.Code, cancellationToken);
-    Upsert(context, currencies, existing);
-    await context.SaveChangesAsync(cancellationToken);
+    var existing = await _context.Currencies.ToDictionaryAsync(c => c.Code, cancellationToken);
+    Upsert(currencies, existing);
+    await _context.SaveChangesAsync(cancellationToken);
   }
 
-  public static void Upsert(
-    AppDbContext context,
+  public void Upsert(
     Dictionary<string, CurrencySeedDto> currencies,
     Dictionary<string, Currency> existing)
   {
@@ -44,7 +46,7 @@ public static class CurrencySeeder
       }
       else
       {
-        context.Currencies.Add(new Currency
+        _context.Currencies.Add(new Currency
         {
           Id = Guid.NewGuid(),
           Code = item.Key,

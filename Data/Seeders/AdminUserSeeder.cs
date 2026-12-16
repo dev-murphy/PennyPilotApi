@@ -3,19 +3,20 @@ using Microsoft.EntityFrameworkCore;
 
 using PennyPilotApi.Models;
 using PennyPilotApi.Enums;
+using PennyPilotApi.DTOs.Database;
 
 namespace PennyPilotApi.Data.Seeders;
 
 public class AdminUserSeeder(
   AppDbContext context,
   IPasswordHasher<User> passwordHasher,
-  IConfiguration configuration)
+  IConfiguration configuration): IDatabaseSeeder
 {
   private readonly AppDbContext _context = context;
   private readonly IPasswordHasher<User> _passwordHasher = passwordHasher;
   private readonly IConfiguration _configuration = configuration;
 
-  public async Task SeedAsync()
+  public async Task SeedAsync(CancellationToken cancellationToken = default)
   {
     var email = _configuration["SeedAdmin:Email"]?.Trim().ToLowerInvariant();
     var password = _configuration["SeedAdmin:Password"];
@@ -27,7 +28,7 @@ public class AdminUserSeeder(
       );
     }
 
-    var adminExists = await _context.Users.AnyAsync(u => u.Email.Equals(email));
+    var adminExists = await _context.Users.AnyAsync(u => u.Email.Equals(email), cancellationToken);
     if (adminExists) return;
 
     var admin = new User
@@ -47,6 +48,6 @@ public class AdminUserSeeder(
     );
 
     _context.Users.Add(admin);
-    await _context.SaveChangesAsync();
+    await _context.SaveChangesAsync(cancellationToken);
   }
 }
