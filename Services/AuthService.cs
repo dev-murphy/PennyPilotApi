@@ -30,13 +30,14 @@ public class AuthService(
     var token = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryToken);
     var refreshToken = _tokenService.GenerateRefreshToken();
     
-    await _refreshTokenService.CreateAsync(user.Id, refreshToken);
+    var refreshTokenExpiresAt = await _refreshTokenService.CreateAsync(user.Id, refreshToken);
     return new AuthResponseDto
     {
       AccessToken = token,
       TokenType = "Bearer",
       RefreshToken = refreshToken,
       ExpiresAt = expiryToken,
+      RefreshTokenExpiresAt = refreshTokenExpiresAt,
       User = UserService.MapToResponse(user)
     };
   }
@@ -74,7 +75,7 @@ public class AuthService(
     var expiryTime = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
     var token = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryTime);
     var refreshToken = _tokenService.GenerateRefreshToken();
-    await _refreshTokenService.CreateAsync(user.Id, refreshToken);
+    var refreshTokenExpiresAt = await _refreshTokenService.CreateAsync(user.Id, refreshToken);
 
     return new AuthResponseDto
     {
@@ -82,13 +83,14 @@ public class AuthService(
       RefreshToken = refreshToken,
       TokenType = "Bearer",
       ExpiresAt = expiryTime,
+      RefreshTokenExpiresAt = refreshTokenExpiresAt,
       User = UserService.MapToResponse(user)
     };
   }
 
   public async Task<AuthResponseDto> RefreshTokenAsync(string token)
   {
-    var (user, newRefreshToken) = await _refreshTokenService.RotateAsync(token);
+    var (user, newRefreshToken, refreshTokenExpiresAt) = await _refreshTokenService.RotateAsync(token);
     var expiryTime = DateTime.UtcNow.AddMinutes(_jwtSettings.ExpirationMinutes);
     var newAccessToken = _tokenService.CreateToken(user.Id.ToString(), user.Role, expiryTime);
 
@@ -98,6 +100,7 @@ public class AuthService(
       RefreshToken = newRefreshToken,
       ExpiresAt = expiryTime,
       TokenType = "Bearer",
+      RefreshTokenExpiresAt = refreshTokenExpiresAt,
       User = UserService.MapToResponse(user)
     };
   }

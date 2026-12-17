@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using PennyPilotApi.Interfaces;
 using PennyPilotApi.DTOs.Auth;
 using PennyPilotApi.DTOs.User;
-using System.Security.Claims;
 using PennyPilotApi.Extensions;
 
 namespace PennyPilotApi.Controllers;

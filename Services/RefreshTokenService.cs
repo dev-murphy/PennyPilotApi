@@ -17,23 +17,26 @@ public class RefreshTokenService(
   private readonly ITokenService _tokenService = tokenService;
   private readonly JwtSettings _jwtSettings = jwtSettings.Value;
 
-  public async Task CreateAsync(Guid userId, string refreshToken)
+  public async Task<DateTime> CreateAsync(Guid userId, string refreshToken)
   {
     var now = DateTime.UtcNow;
+    var refreshTokenExpiresAt = now.AddDays(_jwtSettings.RefreshTokenExpirationDays);
     var refreshTokenHash = _tokenService.HashRefreshToken(refreshToken);
     var refreshEntity = new RefreshToken
     {
       UserId = userId,
       TokenHash = refreshTokenHash,
-      ExpiresAt = now.AddDays(_jwtSettings.RefreshTokenExpirationDays),
+      ExpiresAt = refreshTokenExpiresAt,
       FamilyId = Guid.NewGuid(),
       FamilyExpiresAt = now.AddDays(_jwtSettings.FamilyExpirationDays)
     };
     _context.RefreshTokens.Add(refreshEntity);
     await _context.SaveChangesAsync();
+
+    return refreshTokenExpiresAt;
   }
 
-  public async Task<(User User, string NewRefreshToken)> RotateAsync(string token)
+  public async Task<(User User, string NewRefreshToken, DateTime RefreshTokenExpiryTime)> RotateAsync(string token)
   {
     var now = DateTime.UtcNow;
     var tokenHash = _tokenService.HashRefreshToken(token);
@@ -79,7 +82,7 @@ public class RefreshTokenService(
 
     await _context.SaveChangesAsync();
     await tx.CommitAsync();
-    return (stored.User, newToken);
+    return (stored.User, newToken, stored.ExpiresAt);
   }
 
   public async Task RevokeFamilyAsync(string refreshToken, Guid userId)
