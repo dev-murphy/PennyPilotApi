@@ -50,14 +50,6 @@ public class AccountsController(
     return Ok(newAccount);
   }
 
-  [HttpGet("{id:guid}/balance")]
-  public async Task<IActionResult> GetBalanceForAccount([FromRoute] Guid id)
-  {
-    var userId = User.GetUserId();
-    var balance = await _accountService.GetBalance(id, userId);
-    return Ok(balance);
-  }
-
   [HttpPut("{accountId:guid}")]
   public async Task<IActionResult> UpdateAccount([FromRoute] Guid accountId, UpdateAccountDto dto)
   {
