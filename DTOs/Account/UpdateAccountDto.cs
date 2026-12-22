@@ -11,5 +11,9 @@ public class UpdateAccountDto
   [Required]
   public string CurrencyCode { get; set; } = "";
 
-  public AccountType AccountType { get; set; }
+  [Required]
+  public AccountType? AccountType { get; set; }
+
+  [Required]
+  public decimal? OriginalBalance { get; set; }
 }

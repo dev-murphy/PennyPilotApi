@@ -50,34 +50,14 @@ public class AccountService(AppDbContext context): IAccountService
         acc.Id == id && acc.UserId == userId);
 
     var income = await _context.Transactions
-      .Where(tx => tx.AccountId == id && (tx.TransactionType == TransactionType.Income) || (tx.TransactionType == TransactionType.BalanceCorrection && tx.BalanceCorrectionType == BalanceCorrectionType.Increase) || (tx.TransactionType == TransactionType.Transfer && tx.TransferDirection == TransferDirection.Incoming))
+      .Where(tx => tx.AccountId == id && (tx.TransactionType == TransactionType.Income || (tx.TransactionType == TransactionType.BalanceCorrection && tx.BalanceCorrectionType == BalanceCorrectionType.Increase) || (tx.TransactionType == TransactionType.Transfer && tx.TransferDirection == TransferDirection.Incoming)))
       .SumAsync(tx => (decimal?)tx.Amount) ?? 0m;
 
     var expenses = await _context.Transactions
-      .Where(tx => tx.AccountId == id && (tx.TransactionType == TransactionType.Expense) || (tx.TransactionType == TransactionType.BalanceCorrection && tx.BalanceCorrectionType == BalanceCorrectionType.Decrease) || (tx.TransactionType == TransactionType.Transfer && tx.TransferDirection == TransferDirection.Outgoing))
+      .Where(tx => tx.AccountId == id && (tx.TransactionType == TransactionType.Expense || (tx.TransactionType == TransactionType.BalanceCorrection && tx.BalanceCorrectionType == BalanceCorrectionType.Decrease) || (tx.TransactionType == TransactionType.Transfer && tx.TransferDirection == TransferDirection.Outgoing)))
       .SumAsync(tx => (decimal?)tx.Amount) ?? 0m;
 
     return account is null ? null : MapToResponse(account, income - expenses);
-  }
-
-  public async Task<decimal> GetBalance(Guid id, Guid userId)
-  {
-    var account = await _context.Accounts.FirstOrDefaultAsync(acc => acc.Id == id && acc.UserId == userId) ?? throw new NotFoundException("Account not found");
-    var balance = await _context.Transactions
-      .Where(t => t.AccountId == id && t.UserId == userId)
-      .SumAsync(t =>
-        t.TransactionType == TransactionType.Income ? t.Amount :
-        t.TransactionType == TransactionType.Expense ? -t.Amount :
-        t.TransactionType == TransactionType.BalanceCorrection ?
-          (t.BalanceCorrectionType == BalanceCorrectionType.Increase ? t.Amount :
-            -t.Amount) :
-        t.TransactionType == TransactionType.Transfer ?
-          (t.TransferDirection == TransferDirection.Incoming ? t.Amount :
-            -t.Amount) :
-        0m
-      );
-
-    return balance + account.OriginalBalance;
   }
 
   public async Task<AccountResponseDto> CreateAsync(CreateAccountDto dto, Guid userId)
@@ -109,6 +89,7 @@ public class AccountService(AppDbContext context): IAccountService
     var transactions = await _context.Transactions
       .Where(tx => tx.AccountId == account.Id)
       .ToListAsync();
+      
     if (transactions.Count > 0 && dto.CurrencyCode != account.CurrencyCode)
     {
       throw new UnprocessableEntityException("Cannot change account's currency when it has transactions");
@@ -118,6 +99,14 @@ public class AccountService(AppDbContext context): IAccountService
       ?? throw new NotFoundException(
         $"Currency {dto.CurrencyCode} was not found."
       );
+
+    account.Name = dto.Name;
+    account.AccountType = dto.AccountType!.Value;
+    account.CurrencyCode = dto.CurrencyCode;
+    account.OriginalBalance = dto.OriginalBalance!.Value;
+    account.UpdatedAt = DateTime.UtcNow;
+
+    await _context.SaveChangesAsync();
 
     var balance = transactions.Sum(
       t =>
@@ -132,12 +121,7 @@ public class AccountService(AppDbContext context): IAccountService
         0m
     );
 
-    account.Name = dto.Name;
-    account.AccountType = dto.AccountType;
-    account.CurrencyCode = dto.CurrencyCode;
-    account.UpdatedAt = DateTime.UtcNow;
-
-    await _context.SaveChangesAsync();
+    
     return MapToResponse(account, balance);
   }
 
@@ -167,7 +151,7 @@ public class AccountService(AppDbContext context): IAccountService
       Id = account.Id,
       Name = account.Name,
       AccountType = account.AccountType,
-      Currency = account.CurrencyCode,
+      CurrencyCode = account.CurrencyCode,
       OriginalBalance = account.OriginalBalance,
       Balance = account.OriginalBalance + balance,
       UserId = account.UserId
